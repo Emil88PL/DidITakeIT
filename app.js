@@ -198,6 +198,7 @@ const RING_SOUNDS = [
   { key: "sub", label: "Sub" },
   { key: "vibration", label: "Vibration" },
   { key: "violin-sound", label: "Violin-sound" },
+  { key: "Cosco", label: "Cosco" },
   { key: "Give_me", label: "Give Me" },
   { key: "yeehaw", label: "Yeehaw" },
   { key: "angklung", label: "AngKlung" }
