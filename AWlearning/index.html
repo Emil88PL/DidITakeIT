@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Certified Developer - Associate Practice Exam</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2129; --border:#30363d;
+    --text:#e6edf3; --muted:#8b949e; --accent:#ff9900; --accent2:#f90;
+    --green:#238636; --green2:#3fb950; --red:#da3633; --red2:#f85149;
+    --blue:#1f6feb; --cell0:#161b22;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5; min-height:100vh;
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:24px 16px 60px}
+  header.top{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+  .logo{width:38px;height:38px;border-radius:8px;background:linear-gradient(135deg,#ff9900,#ff5500);
+        display:flex;align-items:center;justify-content:center;font-weight:800;color:#111;font-size:18px}
+  h1{font-size:20px;margin:0}
+  .sub{color:var(--muted);font-size:13px;margin-top:2px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px;margin-top:18px}
+  .card h2{font-size:15px;margin:0 0 14px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  label.field{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
+  select,input[type=number]{
+    width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--border);
+    background:var(--panel2);color:var(--text);font-size:14px;outline:none
+  }
+  select:focus,input:focus{border-color:var(--accent)}
+  .row{display:flex;gap:14px;flex-wrap:wrap}
+  .row>div{flex:1;min-width:180px}
+  .chk{display:flex;align-items:center;gap:9px;margin-top:14px;font-size:14px;cursor:pointer;user-select:none}
+  .chk input{width:17px;height:17px;accent-color:var(--accent);cursor:pointer}
+  .chk.disabled{opacity:.45;cursor:not-allowed}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:11px 20px;border-radius:8px;border:1px solid var(--border);
+    background:var(--panel2);color:var(--text);font-size:14px;font-weight:600;
+    cursor:pointer;transition:.15s;text-decoration:none
+  }
+  .btn:hover{background:#262c36}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#111}
+  .btn.primary:hover{background:var(--accent2)}
+  .btn.green{background:var(--green);border-color:var(--green);color:#fff}
+  .btn.green:hover{background:#2ea043}
+  .btn.red{background:var(--red);border-color:var(--red);color:#fff}
+  .btn.red:hover{background:#e5534b}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn.small{padding:7px 13px;font-size:13px}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .muted{color:var(--muted)}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;
+        background:#21262d;color:var(--muted);border:1px solid var(--border)}
+  .stats{display:flex;gap:12px;flex-wrap:wrap}
+  .stat{flex:1;min-width:110px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:12px}
+  .stat .n{font-size:22px;font-weight:800}
+  .stat .l{font-size:12px;color:var(--muted)}
+  .stat .n.green{color:var(--green2)} .stat .n.red{color:var(--red2)} .stat .n.orange{color:var(--accent)}
+
+  /* Quiz */
+  .quizbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  .progress{height:8px;background:var(--panel2);border-radius:999px;overflow:hidden;margin:6px 0 0}
+  .progress>div{height:100%;background:linear-gradient(90deg,#ff9900,#ff5500);width:0;transition:.3s}
+  .qmeta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .qtext{font-size:17px;font-weight:600;margin:8px 0 18px}
+  .choices{display:flex;flex-direction:column;gap:10px}
+  .choice{
+    display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border:1px solid var(--border);
+    border-radius:9px;background:var(--panel2);cursor:pointer;transition:.12s;font-size:14.5px
+  }
+  .choice:hover{border-color:#4b5563}
+  .choice input{margin-top:3px;accent-color:var(--accent);width:17px;height:17px;flex:none;cursor:pointer}
+  .choice .letter{font-weight:800;color:var(--muted);flex:none;min-width:18px}
+  .choice.sel{border-color:var(--accent);background:#241c0e}
+  .choice.correct{border-color:var(--green);background:rgba(35,134,54,.16)}
+  .choice.correct .letter{color:var(--green2)}
+  .choice.wrong{border-color:var(--red);background:rgba(218,54,51,.14)}
+  .choice.wrong .letter{color:var(--red2)}
+  .choice.disabled{cursor:default}
+  .choice.disabled:hover{border-color:var(--border)}
+  .choice.disabled.correct:hover{border-color:var(--green)}
+  .choice.disabled.wrong:hover{border-color:var(--red)}
+  .feedback{margin-top:18px;border-radius:10px;padding:14px 16px;font-size:14px;border:1px solid}
+  .feedback.ok{border-color:var(--green);background:rgba(35,134,54,.12)}
+  .feedback.bad{border-color:var(--red);background:rgba(218,54,51,.1)}
+  .feedback .verdict{font-weight:800;margin-bottom:6px;font-size:14px}
+  .feedback.ok .verdict{color:var(--green2)} .feedback.bad .verdict{color:var(--red2)}
+  .feedback .ans{color:var(--muted);margin-bottom:8px;font-size:13px}
+
+  /* Heatmap */
+  .heatmap-scroll{overflow-x:auto;padding-bottom:6px}
+  .heatmap{display:flex;gap:3px;min-width:max-content}
+  .week{display:flex;flex-direction:column;gap:3px}
+  .day{width:11px;height:11px;border-radius:2px;background:var(--cell0);border:1px solid #21262d}
+  .level-0{background:var(--cell0)}
+  .level-1{background:#0e4429;border-color:#0e4429}
+  .level-2{background:#006d32;border-color:#006d32}
+  .level-3{background:#26a641;border-color:#26a641}
+  .level-4{background:#39d353;border-color:#39d353}
+  .legend{display:flex;align-items:center;gap:5px;margin-top:12px;font-size:12px;color:var(--muted)}
+  .legend .day{width:11px;height:11px}
+  .review-item{border:1px solid var(--border);border-radius:10px;padding:14px;margin-top:12px;background:var(--panel2)}
+  .review-item .rq{font-weight:600;font-size:14px;margin-bottom:8px}
+  .review-item .line{font-size:13px;margin:3px 0}
+  .review-item .you-wrong{color:var(--red2)} .review-item .you-right{color:var(--green2)}
+  .review-item .explain{color:var(--muted);font-size:13px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border)}
+  .hidden{display:none!important}
+  .center{text-align:center}
+  .bigscore{font-size:52px;font-weight:800;margin:6px 0}
+  .note{font-size:12px;color:var(--muted);margin-top:22px;line-height:1.6}
+  @media(max-width:560px){
+    .row>div{min-width:100%}
+    .qtext{font-size:16px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">AW</div>
+    <div>
+      <h1>AWS Certified Developer &ndash; Associate</h1>
+      <div class="sub">DVA-C02 practice exam &middot; <span id="qcountHeader"></span> questions</div>
+    </div>
+  </header>
+
+  <!-- ============ HOME ============ -->
+  <section id="screen-home">
+    <div class="card">
+      <h2>Study tracker</h2>
+      <div class="stats" style="margin-bottom:16px">
+        <div class="stat"><div class="n orange" id="statLast">&mdash;</div><div class="l">Last studied</div></div>
+        <div class="stat"><div class="n" id="statAnswered">0</div><div class="l">Total answered</div></div>
+        <div class="stat"><div class="n green" id="statCorrect">0</div><div class="l">Correct</div></div>
+        <div class="stat"><div class="n" id="statAcc">0%</div><div class="l">Accuracy</div></div>
+        <div class="stat"><div class="n red" id="statFailed">0</div><div class="l">Failed (to review)</div></div>
+      </div>
+      <div class="heatmap-scroll"><div class="heatmap" id="heatmap"></div></div>
+      <div class="legend">
+        <span>Less</span>
+        <span class="day level-0"></span><span class="day level-1"></span>
+        <span class="day level-2"></span><span class="day level-3"></span>
+        <span class="day level-4"></span>
+        <span>More</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Start a practice session</h2>
+      <div class="row">
+        <div>
+          <label class="field" for="domainSelect">Subject / domain</label>
+          <select id="domainSelect">
+            <option value="all">All domains</option>
+            <option value="Development with AWS Services">Development with AWS Services</option>
+            <option value="Security">Security</option>
+            <option value="Deployment">Deployment</option>
+            <option value="Troubleshooting and Optimization">Troubleshooting and Optimization</option>
+          </select>
+        </div>
+        <div>
+          <label class="field" for="countSelect">Number of questions</label>
+          <select id="countSelect">
+            <option value="all">All matching</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="30">30</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </select>
+        </div>
+      </div>
+      <label class="chk" id="onlyFailedWrap">
+        <input type="checkbox" id="onlyFailed"> Only questions I previously answered wrong
+        <span class="pill" id="failedBadge">0</span>
+      </label>
+      <label class="chk">
+        <input type="checkbox" id="shuffleChoices" checked> Shuffle answer choices
+      </label>
+      <div class="actions">
+        <button class="btn primary" id="startBtn">Start practice</button>
+        <button class="btn" id="resetBtn">Reset all progress</button>
+      </div>
+    </div>
+
+    <div class="note">
+      This is an unofficial study aid. Questions are practice items written around the DVA-C02 exam domains and
+      are not actual exam content. Progress, failed questions and your study history are saved locally in this
+      browser (localStorage) &mdash; no server or database is used.
+    </div>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section id="screen-quiz" class="hidden">
+    <div class="card">
+      <div class="quizbar">
+        <div>
+          <div style="font-size:13px" class="muted" id="quizDomain"></div>
+          <div style="font-weight:700" id="quizProgressText">Question 1 / 1</div>
+          <div class="progress"><div id="quizProgressBar"></div></div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <span class="pill" id="quizCorrect">0 correct</span>
+          <span class="pill" id="quizWrong">0 wrong</span>
+        </div>
+      </div>
+
+      <div class="qmeta">
+        <span class="pill" id="qDomainPill"></span>
+        <span class="pill" id="qTypePill"></span>
+      </div>
+      <div class="qtext" id="qText"></div>
+      <div class="choices" id="choices"></div>
+      <div id="feedback"></div>
+
+      <div class="actions">
+        <button class="btn primary" id="actionBtn">Submit answer</button>
+        <button class="btn" id="quitBtn">Quit session</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section id="screen-result" class="hidden">
+    <div class="card center">
+      <h2>Session complete</h2>
+      <div class="bigscore" id="resScore">0%</div>
+      <div class="muted" id="resDetail"></div>
+      <div class="stats" style="margin-top:20px;text-align:left">
+        <div class="stat"><div class="n green" id="resCorrect">0</div><div class="l">Correct</div></div>
+        <div class="stat"><div class="n red" id="resWrong">0</div><div class="l">Wrong</div></div>
+        <div class="stat"><div class="n" id="resTotal">0</div><div class="l">Answered</div></div>
+      </div>
+      <div class="actions" style="justify-content:center">
+        <button class="btn red" id="retryFailedBtn">Retry failed only</button>
+        <button class="btn primary" id="newQuizBtn">New session</button>
+        <button class="btn" id="homeBtn">Home</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Review answers</h2>
+      <div id="reviewList"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ============================================================
+     ALL QUESTION DATA (JSON) — no database, no server
+     ============================================================ -->
+<script type="application/json" id="questionData">
+[
+  {"id":1,"domain":"Development with AWS Services","q":"What is the maximum execution timeout for an AWS Lambda function?","choices":["15 minutes (900 seconds)","5 minutes (300 seconds)","1 minute (60 seconds)","30 minutes (1800 seconds)"],"answer":[0],"exp":"Lambda functions can run for a maximum of 15 minutes (900 seconds)."},
+  {"id":2,"domain":"Development with AWS Services","q":"Which memory configuration range is valid for AWS Lambda?","choices":["128 MB to 10,240 MB","64 MB to 3,008 MB","256 MB to 5,120 MB","512 MB to 8,192 MB"],"answer":[0],"exp":"Lambda memory can be set from 128 MB up to 10,240 MB, in 1 MB increments."},
+  {"id":3,"domain":"Development with AWS Services","q":"How much ephemeral storage can you configure for a Lambda function?","choices":["512 MB fixed","Up to 10,240 MB","Up to 1,024 MB","Up to 500 MB"],"answer":[1],"exp":"The /tmp directory provides 512 MB by default and can be configured up to 10,240 MB."},
+  {"id":4,"domain":"Development with AWS Services","q":"Which Lambda feature keeps functions initialized to reduce cold-start latency?","choices":["Reserved concurrency","Provisioned concurrency","Dead-letter queue","Elastic scaling"],"answer":[1],"exp":"Provisioned concurrency pre-initializes execution environments so requests avoid cold starts."},
+  {"id":5,"domain":"Development with AWS Services","q":"What does reserved concurrency do for a Lambda function?","choices":["Guarantees a maximum number of concurrent instances and isolates them","Pre-warms the function","Encrypts environment variables","Routes traffic to an alias"],"answer":[0],"exp":"Reserved concurrency caps and guarantees concurrency for a function, isolating it from other functions."},
+  {"id":6,"domain":"Development with AWS Services","q":"Which statement about Lambda versions and aliases is correct?","choices":["Versions are mutable; aliases are immutable","Versions are immutable; aliases are mutable pointers","Both versions and aliases are mutable","Both are immutable"],"answer":[1],"exp":"Published versions never change; aliases are named pointers that can be updated and used for weighted routing."},
+  {"id":7,"domain":"Development with AWS Services","q":"What is the primary purpose of Lambda layers?","choices":["Increase memory","Share libraries and dependencies across functions","Enable VPC access","Store environment variables"],"answer":[1],"exp":"Layers package shared libraries/dependencies that multiple functions can reuse, keeping deployments small."},
+  {"id":8,"domain":"Development with AWS Services","q":"How are Lambda environment variables protected at rest?","choices":["They are encrypted with a KMS key","They are stored in plaintext","They are hashed","They are stored in S3"],"answer":[0],"exp":"Environment variables are encrypted at rest using KMS and decrypted at runtime."},
+  {"id":9,"domain":"Development with AWS Services","q":"What is the maximum integration timeout for API Gateway REST APIs?","choices":["29 seconds","15 minutes","60 seconds","5 minutes"],"answer":[0],"exp":"API Gateway times out integrations after 29 seconds, returning HTTP 504."},
+  {"id":10,"domain":"Development with AWS Services","q":"In API Gateway Lambda proxy integration, what must the Lambda function return?","choices":["Only a string","A JSON object with statusCode, headers, and body","An XML document","A binary blob only"],"answer":[1],"exp":"Lambda proxy integration expects a response object containing statusCode, headers, and body."},
+  {"id":11,"domain":"Development with AWS Services","q":"A browser reports a CORS error when calling an API Gateway endpoint. What should you configure?","choices":["Enable CORS and handle the OPTIONS method","Increase throttling","Add an API key","Enable caching"],"answer":[0],"exp":"You must enable CORS on the API and ensure the OPTIONS preflight request is handled."},
+  {"id":12,"domain":"Development with AWS Services","q":"What do API Gateway usage plans provide?","choices":["Throttling and quotas per API key","Authentication via IAM","Request transformation","Blue/green deployments"],"answer":[0],"exp":"Usage plans tie API keys to throttling limits and quotas for each client."},
+  {"id":13,"domain":"Development with AWS Services","q":"What is a key consideration when choosing a DynamoDB partition key?","choices":["High cardinality and even distribution","Low cardinality","Always use a timestamp","It must be numeric"],"answer":[0],"exp":"A good partition key has many distinct values and spreads traffic evenly to avoid hot partitions."},
+  {"id":14,"domain":"Development with AWS Services","q":"Which is true about a DynamoDB global secondary index (GSI)?","choices":["It can be created after table creation and has its own partition key","It must share the table partition key","It can only be created at table creation","It is always strongly consistent"],"answer":[0],"exp":"GSIs can be added anytime and define their own key schema; reads are eventually consistent."},
+  {"id":15,"domain":"Development with AWS Services","q":"Which is true about a DynamoDB local secondary index (LSI)?","choices":["It must be created when the table is created and shares the partition key","It can be added anytime","It has a different partition key","It cannot be queried"],"answer":[0],"exp":"LSIs share the table partition key, use a different sort key, and must be defined at table creation."},
+  {"id":16,"domain":"Development with AWS Services","q":"Why is a DynamoDB Scan less efficient than a Query?","choices":["Scan reads every item in the table","Scan cannot use indexes","Scan is strongly consistent only","Scan requires a sort key"],"answer":[0],"exp":"Scan examines the entire table, consuming far more read capacity than a targeted Query."},
+  {"id":17,"domain":"Development with AWS Services","q":"What is DynamoDB Streams used for?","choices":["Capturing an ordered log of item-level changes","Caching reads","Encrypting data","Backing up to Glacier"],"answer":[0],"exp":"Streams capture item-level changes in order so applications can react to them (e.g. trigger Lambda)."},
+  {"id":18,"domain":"Development with AWS Services","q":"What does DynamoDB TTL do?","choices":["Automatically deletes expired items at no extra cost","Encrypts items","Creates backups","Throttles writes"],"answer":[0],"exp":"TTL deletes items after an expiry timestamp without consuming write capacity."},
+  {"id":19,"domain":"Development with AWS Services","q":"How can you prevent lost updates in DynamoDB (optimistic locking)?","choices":["Use a conditional write with a version attribute","Use Scan","Use TTL","Use a GSI"],"answer":[0],"exp":"A conditional write checking a version attribute ensures the item hasn't changed since you read it."},
+  {"id":20,"domain":"Development with AWS Services","q":"How many items can a single DynamoDB transaction affect?","choices":["Up to 100 items","Up to 25 items","Up to 1,000 items","Unlimited"],"answer":[0],"exp":"DynamoDB transactions can operate on up to 100 items (or 4 MB) atomically."},
+  {"id":21,"domain":"Development with AWS Services","q":"What is DynamoDB Accelerator (DAX)?","choices":["An in-memory cache that provides microsecond read performance","A backup service","A global table feature","A stream consumer"],"answer":[0],"exp":"DAX is a fully managed in-memory cache in front of DynamoDB, delivering microsecond reads."},
+  {"id":22,"domain":"Development with AWS Services","q":"When should you choose DynamoDB on-demand capacity mode?","choices":["For unpredictable or spiky workloads","For steady predictable traffic","When you need strong consistency","When using DAX"],"answer":[0],"exp":"On-demand mode automatically scales to request volume, ideal for unpredictable workloads."},
+  {"id":23,"domain":"Development with AWS Services","q":"What is an S3 presigned URL used for?","choices":["Granting temporary access to a private object","Encrypting an object","Versioning an object","Replicating an object"],"answer":[0],"exp":"A presigned URL grants time-limited access to a private object using the signer's permissions."},
+  {"id":24,"domain":"Development with AWS Services","q":"When should you use S3 multipart upload?","choices":["For large objects to improve throughput and resilience","For objects under 1 MB","For static website hosting","For versioning"],"answer":[0],"exp":"Multipart upload parallelizes large uploads and allows resuming failed parts; recommended above 100 MB."},
+  {"id":25,"domain":"Development with AWS Services","q":"Which S3 storage class provides archival storage with millisecond retrieval?","choices":["S3 Glacier Instant Retrieval","S3 Standard","S3 One Zone-IA","S3 Intelligent-Tiering"],"answer":[0],"exp":"Glacier Instant Retrieval keeps archival data available with millisecond access."},
+  {"id":26,"domain":"Development with AWS Services","q":"What does enabling S3 versioning protect against?","choices":["Accidental deletion or overwrite of objects","Unauthorized access","Data transfer costs","Slow uploads"],"answer":[0],"exp":"Versioning keeps prior object versions so overwrites and deletes can be recovered."},
+  {"id":27,"domain":"Development with AWS Services","q":"How can an S3 object upload trigger a Lambda function?","choices":["Configure an S3 event notification to invoke Lambda","Use a cron job","Use CloudTrail","Use a bucket ACL"],"answer":[0],"exp":"S3 event notifications can invoke Lambda directly when objects are created or removed."},
+  {"id":28,"domain":"Development with AWS Services","q":"What does S3 Select allow you to do?","choices":["Retrieve a subset of object data using SQL","Select a storage class","Select a bucket region","Select an encryption key"],"answer":[0],"exp":"S3 Select runs SQL on object contents to return only the data you need."},
+  {"id":29,"domain":"Development with AWS Services","q":"What is the SQS visibility timeout?","choices":["The period a received message is hidden from other consumers","The time a message is retained","The delay before first delivery","The max message size"],"answer":[0],"exp":"While a message is being processed it is hidden for the visibility timeout so others don't receive it."},
+  {"id":30,"domain":"Development with AWS Services","q":"What is an SQS dead-letter queue used for?","choices":["Storing messages that repeatedly fail processing","Increasing throughput","Encrypting messages","Ordering messages"],"answer":[0],"exp":"A DLQ isolates messages that exceed the max receive count so they can be analyzed later."},
+  {"id":31,"domain":"Development with AWS Services","q":"Which SQS queue type guarantees exactly-once processing and ordering?","choices":["FIFO queue","Standard queue","Delay queue","Priority queue"],"answer":[0],"exp":"FIFO queues provide first-in-first-out ordering and deduplication (exactly-once processing)."},
+  {"id":32,"domain":"Development with AWS Services","q":"What is the benefit of SQS long polling?","choices":["Reduces empty responses and cost by waiting for messages","Increases message size","Enables ordering","Encrypts messages"],"answer":[0],"exp":"Long polling waits up to 20 seconds for a message, cutting empty responses and cost."},
+  {"id":33,"domain":"Development with AWS Services","q":"What is the maximum message retention period for SQS?","choices":["14 days","4 days","7 days","30 days"],"answer":[0],"exp":"SQS retains messages from 1 minute up to 14 days (default 4 days)."},
+  {"id":34,"domain":"Development with AWS Services","q":"What is the SNS fan-out pattern?","choices":["Publish one message to a topic that delivers to multiple SQS queues","Send to one queue only","Broadcast to all AWS accounts","Store messages in S3"],"answer":[0],"exp":"Fan-out sends a single SNS message to many subscribed queues for parallel processing."},
+  {"id":35,"domain":"Development with AWS Services","q":"How can SNS deliver only relevant messages to a subscriber?","choices":["Use a subscription filter policy","Use a DLQ","Use FIFO","Use long polling"],"answer":[0],"exp":"A filter policy matches message attributes so subscribers receive only matching messages."},
+  {"id":36,"domain":"Development with AWS Services","q":"What does a shard in Kinesis Data Streams determine?","choices":["Throughput capacity and ordering within the shard","Encryption level","Retention period","Consumer count"],"answer":[0],"exp":"Each shard provides a fixed read/write capacity and preserves order for its records."},
+  {"id":37,"domain":"Development with AWS Services","q":"What is the main purpose of Kinesis Data Firehose?","choices":["Deliver streaming data to destinations like S3, Redshift, or Elasticsearch","Process streams with custom code","Provide shard-level ordering","Cache reads"],"answer":[0],"exp":"Firehose loads streaming data into destinations near real-time with optional transformation."},
+  {"id":38,"domain":"Development with AWS Services","q":"What does the Kinesis Client Library (KCL) handle for consumers?","choices":["Checkpointing and shard processing coordination","Encryption","Autoscaling producers","Data compression"],"answer":[0],"exp":"KCL manages shard leases, checkpointing, and coordination across consumer instances."},
+  {"id":39,"domain":"Development with AWS Services","q":"What is AWS Step Functions used for?","choices":["Orchestrating multi-step workflows with a state machine","Hosting containers","Storing objects","Sending emails"],"answer":[0],"exp":"Step Functions coordinates distributed steps as a state machine with retries and error handling."},
+  {"id":40,"domain":"Development with AWS Services","q":"What is Amazon EventBridge used for?","choices":["Routing events between services using rules and event buses","Storing secrets","Running batch jobs","Managing DNS"],"answer":[0],"exp":"EventBridge routes events between services and SaaS apps based on rules."},
+  {"id":41,"domain":"Development with AWS Services","q":"Which AWS service is used to send transactional emails?","choices":["Amazon SES","Amazon SNS","Amazon SQS","AWS Step Functions"],"answer":[0],"exp":"Amazon Simple Email Service (SES) sends transactional and marketing email."},
+  {"id":42,"domain":"Development with AWS Services","q":"When should you use CloudFront signed cookies instead of signed URLs?","choices":["When you need to grant access to multiple files","When serving a single file","When using S3 versioning","When using OAI"],"answer":[0],"exp":"Signed cookies let you authorize access to many files without changing each URL."},
+  {"id":43,"domain":"Development with AWS Services","q":"What is AWS Elastic Beanstalk?","choices":["A PaaS that deploys and manages applications","A container registry","A serverless database","A CDN"],"answer":[0],"exp":"Elastic Beanstalk is a platform-as-a-service that provisions and manages app infrastructure."},
+  {"id":44,"domain":"Development with AWS Services","q":"What does an ECS task definition describe?","choices":["Container images, CPU, memory, and networking for a task","IAM users","S3 buckets","DNS records"],"answer":[0],"exp":"A task definition is the blueprint for how containers run: image, CPU, memory, ports, etc."},
+  {"id":45,"domain":"Development with AWS Services","q":"What is AWS SAM?","choices":["A framework for building serverless applications","A database service","A container orchestrator","A monitoring service"],"answer":[0],"exp":"AWS Serverless Application Model extends CloudFormation for defining serverless resources."},
+  {"id":46,"domain":"Development with AWS Services","q":"What is AWS X-Ray used for?","choices":["Distributed tracing of requests across services","Log aggregation","DNS routing","Data warehousing"],"answer":[0],"exp":"X-Ray traces requests end-to-end to find performance bottlenecks and errors."},
+  {"id":47,"domain":"Development with AWS Services","q":"Where does Lambda send its logs by default?","choices":["CloudWatch Logs","S3","CloudTrail","X-Ray"],"answer":[0],"exp":"Lambda writes function logs to CloudWatch Logs automatically."},
+  {"id":48,"domain":"Development with AWS Services","q":"What are API Gateway mapping templates used for?","choices":["Transforming request and response payloads with VTL","Encrypting payloads","Caching responses","Authorizing users"],"answer":[0],"exp":"Mapping templates use Velocity Template Language (VTL) to reshape data between client and backend."},
+  {"id":49,"domain":"Development with AWS Services","q":"What are Lambda destinations used for?","choices":["Routing asynchronous invocation results to SQS, SNS, Lambda, or EventBridge","Storing code","Caching","Tracing"],"answer":[0],"exp":"Destinations route async success/failure records to supported targets for processing."},
+  {"id":50,"domain":"Development with AWS Services","q":"A Lambda asynchronous invocation fails repeatedly. How can you capture the failed event?","choices":["Configure a dead-letter queue (SQS/SNS)","Use provisioned concurrency","Increase memory","Use an alias"],"answer":[0],"exp":"A DLQ captures events that fail async processing after retries are exhausted."},
+  {"id":51,"domain":"Development with AWS Services","q":"What does Lambda recursive loop detection do?","choices":["Stops functions that recursively invoke themselves","Encrypts payloads","Increases timeout","Adds retries"],"answer":[0],"exp":"Recursive loop detection stops runaway recursion (e.g. a function that triggers itself)."},
+  {"id":52,"domain":"Development with AWS Services","q":"What does S3 Transfer Acceleration do?","choices":["Speeds up uploads by using CloudFront edge locations","Encrypts objects","Versions objects","Replicates objects"],"answer":[0],"exp":"Transfer Acceleration routes uploads through nearby edge locations to speed transfers."},
+  {"id":53,"domain":"Development with AWS Services","q":"What is a Lambda function URL?","choices":["A dedicated HTTPS endpoint for a function","A VPC endpoint","An API key","A CloudFront distribution"],"answer":[0],"exp":"Function URLs provide a built-in HTTPS endpoint to invoke a function without API Gateway."},
+  {"id":54,"domain":"Development with AWS Services","q":"Which API Gateway type supports real-time two-way communication?","choices":["WebSocket API","REST API","HTTP API","Private API"],"answer":[0],"exp":"WebSocket APIs keep a persistent connection for bidirectional real-time messaging."},
+  {"id":55,"domain":"Development with AWS Services","q":"How can a Lambda function report only some messages in an SQS batch as failed?","choices":["Return a partial batch response","Throw an error","Use a DLQ","Increase timeout"],"answer":[0],"exp":"A partial batch response (batchItemFailures) tells SQS which messages to retry."},
+  {"id":56,"domain":"Development with AWS Services","q":"What does DynamoDB adaptive capacity help with?","choices":["Handling hot partitions by redistributing throughput","Encrypting data","Backing up tables","Global replication"],"answer":[0],"exp":"Adaptive capacity automatically shifts throughput to partitions that need it."},
+  {"id":57,"domain":"Development with AWS Services","q":"What does S3 Object Lock provide?","choices":["WORM protection preventing object deletion or modification","Faster uploads","Versioning","Encryption"],"answer":[0],"exp":"Object Lock enforces write-once-read-many (WORM) retention for compliance."},
+  {"id":58,"domain":"Development with AWS Services","q":"What is the purpose of API Gateway API keys?","choices":["Identify clients for usage plans; not authentication","Authenticate users","Encrypt requests","Cache responses"],"answer":[0],"exp":"API keys identify clients for throttling/quotas but are not a security authentication mechanism."},
+  {"id":59,"domain":"Development with AWS Services","q":"What is Lambda@Edge used for?","choices":["Running functions at CloudFront edge locations","Running functions in a VPC","Scheduling jobs","Storing data"],"answer":[0],"exp":"Lambda@Edge runs code at edge locations to customize content close to users."},
+  {"id":60,"domain":"Development with AWS Services","q":"Which AWS compute option runs containers without managing servers?","choices":["AWS Fargate","Amazon EC2","AWS Lambda","Amazon ECS on EC2"],"answer":[0],"exp":"Fargate runs containers serverlessly, removing the need to manage EC2 instances."},
+
+  {"id":61,"domain":"Security","q":"In IAM policy evaluation, which takes precedence?","choices":["An explicit deny","An explicit allow","Implicit deny","A permission boundary"],"answer":[0],"exp":"An explicit deny always overrides any allow in IAM policy evaluation."},
+  {"id":62,"domain":"Security","q":"What does an IAM role trust policy define?","choices":["Which principals can assume the role","What the role can access","The role's permissions boundary","The role's MFA requirement"],"answer":[0],"exp":"The trust (assume-role) policy lists the principals allowed to assume the role."},
+  {"id":63,"domain":"Security","q":"What does AWS STS AssumeRole return?","choices":["Temporary security credentials","A permanent access key","An IAM user","A KMS key"],"answer":[0],"exp":"AssumeRole returns temporary credentials with a limited lifetime."},
+  {"id":64,"domain":"Security","q":"What is an IAM permissions boundary?","choices":["The maximum permissions an identity-based policy can grant","A network firewall","A bucket policy","A trust policy"],"answer":[0],"exp":"A permissions boundary caps the maximum permissions an identity can have."},
+  {"id":65,"domain":"Security","q":"What does an Amazon Cognito user pool provide?","choices":["User authentication and JWT tokens","Temporary AWS credentials","A database","A message queue"],"answer":[0],"exp":"User pools handle sign-up/sign-in and issue JWT tokens for authentication."},
+  {"id":66,"domain":"Security","q":"What does an Amazon Cognito identity pool provide?","choices":["Temporary AWS credentials for authenticated and guest users","User sign-up and sign-in","Email delivery","API throttling"],"answer":[0],"exp":"Identity pools exchange identities for temporary AWS credentials via IAM roles."},
+  {"id":67,"domain":"Security","q":"How does KMS envelope encryption work?","choices":["A data key encrypts the data and KMS encrypts the data key","KMS encrypts all data directly","The data key is stored in plaintext","S3 manages the key"],"answer":[0],"exp":"Envelope encryption uses a data key for data and KMS to protect (wrap) that data key."},
+  {"id":68,"domain":"Security","q":"What does a KMS key policy control?","choices":["Who can use and manage the KMS key","Which S3 buckets exist","Which IAM users exist","Network access"],"answer":[0],"exp":"The key policy defines which principals can use and administer the key."},
+  {"id":69,"domain":"Security","q":"Which service can automatically rotate database credentials?","choices":["AWS Secrets Manager","AWS SSM Parameter Store","AWS KMS","AWS IAM"],"answer":[0],"exp":"Secrets Manager supports automatic rotation of secrets such as DB credentials."},
+  {"id":70,"domain":"Security","q":"How do you store an encrypted parameter in SSM Parameter Store?","choices":["Use the SecureString parameter type","Use the String type","Use StringList","Use a public parameter"],"answer":[0],"exp":"SecureString parameters are encrypted with KMS."},
+  {"id":71,"domain":"Security","q":"Which S3 encryption option uses keys fully managed by Amazon S3?","choices":["SSE-S3","SSE-KMS","SSE-C","Client-side encryption"],"answer":[0],"exp":"SSE-S3 uses S3-managed keys with AES-256."},
+  {"id":72,"domain":"Security","q":"Which S3 encryption option provides an audit trail of key usage in CloudTrail?","choices":["SSE-KMS","SSE-S3","SSE-C","No encryption"],"answer":[0],"exp":"SSE-KMS logs key usage in CloudTrail, giving an audit trail."},
+  {"id":73,"domain":"Security","q":"In SSE-C, who manages the encryption key?","choices":["The customer provides and manages the key","Amazon S3 manages it","AWS KMS manages it","CloudFront manages it"],"answer":[0],"exp":"With SSE-C the customer supplies the key on each request; S3 does not store it."},
+  {"id":74,"domain":"Security","q":"What is an S3 bucket policy?","choices":["A resource-based policy controlling access to the bucket","An identity-based policy on a user","A network ACL","A KMS key policy"],"answer":[0],"exp":"A bucket policy is a resource-based policy that grants or denies access to the bucket."},
+  {"id":75,"domain":"Security","q":"Which services are supported by VPC gateway endpoints?","choices":["Amazon S3 and DynamoDB","All AWS services","Only EC2","Only Lambda"],"answer":[0],"exp":"Gateway endpoints support S3 and DynamoDB without NAT or internet gateways."},
+  {"id":76,"domain":"Security","q":"What does a VPC interface endpoint use to connect to a service?","choices":["An elastic network interface with a private IP","An internet gateway","A NAT gateway","A VPN"],"answer":[0],"exp":"Interface endpoints (PrivateLink) use an ENI with a private IP in your subnet."},
+  {"id":77,"domain":"Security","q":"How do you grant an EC2 instance access to AWS services?","choices":["Attach an IAM role via an instance profile","Store access keys in the AMI","Use a bucket policy","Use an API key"],"answer":[0],"exp":"An instance profile delivers temporary role credentials to the instance."},
+  {"id":78,"domain":"Security","q":"What grants a Lambda function permission to access other AWS services?","choices":["Its IAM execution role","Its environment variables","Its layer","Its alias"],"answer":[0],"exp":"The execution role's policies define what the function can do."},
+  {"id":79,"domain":"Security","q":"Which API Gateway authorizer validates a Cognito JWT token?","choices":["A Cognito user pool authorizer","A Lambda authorizer","An API key","IAM authorization"],"answer":[0],"exp":"A Cognito user pool authorizer validates JWTs issued by Cognito."},
+  {"id":80,"domain":"Security","q":"What is AWS Certificate Manager used for?","choices":["Provisioning and managing SSL/TLS certificates","Managing IAM users","Encrypting S3 buckets","Rotating passwords"],"answer":[0],"exp":"ACM provisions and renews SSL/TLS certificates for use with AWS services."},
+  {"id":81,"domain":"Security","q":"What does S3 Block Public Access do?","choices":["Blocks public access to buckets and objects regardless of other policies","Encrypts objects","Deletes objects","Versions objects"],"answer":[0],"exp":"Block Public Access overrides policies/ACLs that would allow public access."},
+  {"id":82,"domain":"Security","q":"What does enabling MFA on an IAM user add?","choices":["An additional authentication factor at sign-in","A second access key","A new role","A bucket policy"],"answer":[0],"exp":"MFA requires a second factor (device/app) in addition to the password."},
+  {"id":83,"domain":"Security","q":"What does IAM Access Analyzer identify?","choices":["Resources shared with external entities","Unused access keys only","Network vulnerabilities","Encryption gaps"],"answer":[0],"exp":"Access Analyzer finds resources accessible from outside your account or organization."},
+  {"id":84,"domain":"Security","q":"Which signing process do AWS SDKs use for API requests?","choices":["Signature Version 4","HMAC-MD5","Basic auth","OAuth 1.0"],"answer":[0],"exp":"AWS SDKs sign requests with Signature Version 4."},
+  {"id":85,"domain":"Security","q":"How does a user in account A access resources in account B?","choices":["Assume a role in account B with a trust policy","Use account B root credentials","Use a bucket ACL only","Disable MFA"],"answer":[0],"exp":"The user assumes a cross-account role whose trust policy allows account A."},
+  {"id":86,"domain":"Security","q":"Which STS API returns temporary credentials for an IAM user, often used with MFA?","choices":["GetSessionToken","AssumeRoleWithSAML","GetCallerIdentity","DecodeAuthorizationMessage"],"answer":[0],"exp":"GetSessionToken returns short-lived credentials, commonly for MFA-protected actions."},
+  {"id":87,"domain":"Security","q":"What are KMS grants used for?","choices":["Delegating permissions to use a KMS key without editing the key policy","Rotating keys","Encrypting S3","Creating IAM users"],"answer":[0],"exp":"Grants delegate temporary key permissions to principals without changing the key policy."},
+  {"id":88,"domain":"Security","q":"A presigned URL is generated using whose permissions?","choices":["The credentials of the IAM principal that created it","The bucket owner's root credentials","Anonymous access","The object's ACL"],"answer":[0],"exp":"The presigned URL is valid only within the permissions of the principal that signed it."},
+  {"id":89,"domain":"Security","q":"In Cognito identity pools, how are AWS permissions assigned?","choices":["Through IAM roles selected by the identity pool","Through bucket policies only","Through API keys","Through KMS key policies"],"answer":[0],"exp":"Identity pools map identities to IAM roles that define AWS permissions."},
+  {"id":90,"domain":"Security","q":"What are IAM policy variables (for example the aws:username variable) used for?","choices":["Building dynamic policies based on request context","Encrypting data","Rotating keys","Logging"],"answer":[0],"exp":"Policy variables insert request context values (like the user name) into a policy."},
+
+  {"id":91,"domain":"Deployment","q":"Which file does AWS CodeDeploy use to define deployment actions?","choices":["appspec.yml","buildspec.yml","template.yaml","package.json"],"answer":[0],"exp":"CodeDeploy uses appspec.yml to define files and lifecycle hooks."},
+  {"id":92,"domain":"Deployment","q":"Which two deployment types does CodeDeploy support for EC2?","choices":["In-place and blue/green","Canary and linear","Rolling and immutable","All-at-once only"],"answer":[0],"exp":"CodeDeploy supports in-place and blue/green deployment types."},
+  {"id":93,"domain":"Deployment","q":"What is an AWS CodePipeline stage?","choices":["A logical unit grouping actions such as source, build, or deploy","A container","A branch","A bucket"],"answer":[0],"exp":"A stage groups actions that run together (e.g. Source, Build, Deploy)."},
+  {"id":94,"domain":"Deployment","q":"Which file does AWS CodeBuild use to define build commands?","choices":["buildspec.yml","appspec.yml","template.yaml","serverless.yml"],"answer":[0],"exp":"CodeBuild reads buildspec.yml for build phases and commands."},
+  {"id":95,"domain":"Deployment","q":"What is an AWS CloudFormation template?","choices":["A JSON or YAML file describing infrastructure resources","A container image","A build script","A database schema"],"answer":[0],"exp":"A CloudFormation template declares the resources to create and their properties."},
+  {"id":96,"domain":"Deployment","q":"What does a CloudFormation change set do?","choices":["Previews how changes will affect existing resources before applying","Deletes the stack","Creates IAM users","Runs tests"],"answer":[0],"exp":"Change sets show the proposed changes so you can review before executing."},
+  {"id":97,"domain":"Deployment","q":"Which Elastic Beanstalk deployment policy launches a new set of instances and swaps them?","choices":["Immutable","All at once","Rolling","Rolling with additional batch"],"answer":[0],"exp":"Immutable deployments create a fresh set of instances and switch over, allowing quick rollback."},
+  {"id":98,"domain":"Deployment","q":"How can you gradually shift traffic between Lambda versions?","choices":["Use an alias with weighted traffic shifting","Use provisioned concurrency","Use a DLQ","Use reserved concurrency"],"answer":[0],"exp":"Aliases support weighted routing to shift a percentage of traffic between versions."},
+  {"id":99,"domain":"Deployment","q":"How can you send a small percentage of API Gateway traffic to a new stage deployment?","choices":["Use a canary release on the stage","Use usage plans","Use an API key","Use CORS"],"answer":[0],"exp":"Stage canary settings send a configurable percentage of traffic to the new deployment."},
+  {"id":100,"domain":"Deployment","q":"Which command deploys a SAM application to AWS?","choices":["sam deploy","sam build","sam local","sam init"],"answer":[0],"exp":"sam deploy packages and deploys the application to AWS."},
+  {"id":101,"domain":"Deployment","q":"What is AWS CodeCommit?","choices":["A managed Git repository service","A container registry","A CI/CD pipeline","A code review tool"],"answer":[0],"exp":"CodeCommit is a managed source control service for Git repositories."},
+  {"id":102,"domain":"Deployment","q":"What is Amazon ECR?","choices":["A managed Docker container registry","A container orchestrator","A code repository","A CDN"],"answer":[0],"exp":"ECR stores and manages container images."},
+  {"id":103,"domain":"Deployment","q":"Which service enables blue/green deployments for ECS?","choices":["AWS CodeDeploy","AWS CodeBuild","AWS Lambda","Amazon SNS"],"answer":[0],"exp":"CodeDeploy supports blue/green deployments for ECS services."},
+  {"id":104,"domain":"Deployment","q":"What is CloudFormation StackSets used for?","choices":["Deploying stacks across multiple accounts and regions","Creating single stacks","Managing DNS","Rotating keys"],"answer":[0],"exp":"StackSets deploy a stack to many accounts and regions from one template."},
+  {"id":105,"domain":"Deployment","q":"What are CloudFormation nested stacks used for?","choices":["Reusing and composing templates into modular components","Increasing stack size limits","Encrypting resources","Running tests"],"answer":[0],"exp":"Nested stacks let you compose reusable templates as building blocks."},
+  {"id":106,"domain":"Deployment","q":"What does CloudFormation drift detection identify?","choices":["Resources whose actual configuration differs from the template","Expired certificates","Unused IAM users","Slow deployments"],"answer":[0],"exp":"Drift detection reports resources changed outside CloudFormation."},
+  {"id":107,"domain":"Deployment","q":"How do you add a manual approval gate to a CodePipeline?","choices":["Add a manual approval action to a stage","Use an API key","Use a DLQ","Use a canary"],"answer":[0],"exp":"A manual approval action pauses the pipeline until someone approves."},
+  {"id":108,"domain":"Deployment","q":"What does a CodeBuild environment specify?","choices":["The build image, compute, and runtime settings","The deployment target","The Git branch","The database"],"answer":[0],"exp":"The environment defines the image, instance type, and runtime for builds."},
+  {"id":109,"domain":"Deployment","q":"What is a key benefit of blue/green deployment?","choices":["Instant rollback and reduced downtime","Lower storage cost","Faster builds","Automatic encryption"],"answer":[0],"exp":"Blue/green keeps the old environment ready, enabling instant rollback."},
+  {"id":110,"domain":"Deployment","q":"What is a canary deployment?","choices":["Shifting a small percentage of traffic to a new version first","Replacing all instances at once","Deploying only at night","Rolling back automatically"],"answer":[0],"exp":"Canary releases expose a small fraction of traffic to the new version before full rollout."},
+  {"id":111,"domain":"Deployment","q":"What does the CloudFormation DeletionPolicy Retain do?","choices":["Keeps the resource when the stack is deleted","Deletes the resource immediately","Snapshots the resource","Encrypts the resource"],"answer":[0],"exp":"DeletionPolicy Retain preserves the resource when its stack is deleted."},
+  {"id":112,"domain":"Deployment","q":"What are CodeDeploy lifecycle hooks used for?","choices":["Running scripts at specific deployment stages","Creating IAM roles","Building containers","Encrypting data"],"answer":[0],"exp":"Lifecycle hooks run scripts at points like before/after install."},
+  {"id":113,"domain":"Deployment","q":"How do you customize an Elastic Beanstalk environment?","choices":["Using .ebextensions configuration files","Using buildspec.yml","Using appspec.yml","Using a bucket policy"],"answer":[0],"exp":".ebextensions files configure and customize Beanstalk environments."},
+  {"id":114,"domain":"Deployment","q":"What does the sam local command let you do?","choices":["Run and test Lambda functions locally","Deploy to production","Create IAM users","Rotate keys"],"answer":[0],"exp":"sam local runs functions and APIs on your machine for testing."},
+  {"id":115,"domain":"Deployment","q":"Which of these can be a source provider in CodePipeline?","choices":["CodeCommit, S3, GitHub, and ECR","Only S3","Only CodeCommit","Only GitHub"],"answer":[0],"exp":"CodePipeline supports several source providers including CodeCommit, S3, GitHub, and ECR."},
+  {"id":116,"domain":"Deployment","q":"Which Elastic Beanstalk deployment policy launches new instances before terminating old ones, ensuring no downtime?","choices":["Immutable","All at once","Rolling","Recreate"],"answer":[0],"exp":"Immutable deployments launch new instances before removing old ones, avoiding downtime."},
+  {"id":117,"domain":"Deployment","q":"Which Elastic Beanstalk policy maintains full capacity during deployment by adding extra instances?","choices":["Rolling with additional batch","All at once","Immutable","Rolling"],"answer":[0],"exp":"Rolling with additional batch adds capacity so full capacity is maintained during the rollout."},
+  {"id":118,"domain":"Deployment","q":"What is the AWS Serverless transform in CloudFormation used for?","choices":["Expanding SAM syntax into CloudFormation resources","Encrypting templates","Deleting stacks","Creating pipelines"],"answer":[0],"exp":"The AWS::Serverless transform converts SAM resources into standard CloudFormation resources."},
+  {"id":119,"domain":"Deployment","q":"Which ECS deployment type replaces tasks without downtime using CodeDeploy?","choices":["Blue/green","In-place","Recreate","Rolling"],"answer":[0],"exp":"Blue/green via CodeDeploy shifts traffic to a new task set without downtime."},
+  {"id":120,"domain":"Deployment","q":"What does CodeDeploy do when a deployment fails and rollback is enabled?","choices":["Redeploys the last known good revision","Deletes the application","Disables the pipeline","Terminates the account"],"answer":[0],"exp":"With rollback enabled, CodeDeploy redeploys the last successful revision."},
+
+  {"id":121,"domain":"Troubleshooting and Optimization","q":"In X-Ray, what is a segment?","choices":["A unit of work representing a single service in a trace","A log entry","A metric alarm","A KMS key"],"answer":[0],"exp":"A segment represents work done by one service; subsegments break it down further."},
+  {"id":122,"domain":"Troubleshooting and Optimization","q":"What is the difference between X-Ray annotations and metadata?","choices":["Annotations are indexed for filtering; metadata is not","Metadata is indexed; annotations are not","Both are indexed","Neither is indexed"],"answer":[0],"exp":"Annotations are indexed and searchable; metadata is stored but not indexed."},
+  {"id":123,"domain":"Troubleshooting and Optimization","q":"What does X-Ray sampling control?","choices":["The percentage of requests recorded for tracing","The encryption level","The log retention","The timeout"],"answer":[0],"exp":"Sampling controls how many requests are traced to balance cost and visibility."},
+  {"id":124,"domain":"Troubleshooting and Optimization","q":"Which tool lets you query CloudWatch Logs with a query language?","choices":["CloudWatch Logs Insights","CloudTrail","X-Ray","AWS Config"],"answer":[0],"exp":"Logs Insights runs queries over log groups to analyze events."},
+  {"id":125,"domain":"Troubleshooting and Optimization","q":"What is a CloudWatch metric dimension?","choices":["A name/value pair that identifies a metric's scope","A log group","An alarm action","A retention policy"],"answer":[0],"exp":"Dimensions are key/value pairs that qualify a metric (e.g. per function name)."},
+  {"id":126,"domain":"Troubleshooting and Optimization","q":"What does a CloudWatch alarm do when a threshold is breached?","choices":["Changes state and can trigger actions like SNS notifications","Deletes the resource","Encrypts data","Creates a bucket"],"answer":[0],"exp":"Alarms change state and can invoke actions such as SNS notifications or Auto Scaling."},
+  {"id":127,"domain":"Troubleshooting and Optimization","q":"What primarily causes a Lambda cold start?","choices":["A new execution environment being initialized","A high memory setting","A long timeout","A large DLQ"],"answer":[0],"exp":"Cold starts happen when a new execution environment must be created and initialized."},
+  {"id":128,"domain":"Troubleshooting and Optimization","q":"How does increasing Lambda memory affect CPU?","choices":["It proportionally increases CPU allocation","It decreases CPU","It has no effect","It disables CPU"],"answer":[0],"exp":"More memory also allocates more CPU proportionally, often reducing duration."},
+  {"id":129,"domain":"Troubleshooting and Optimization","q":"What causes a DynamoDB hot partition?","choices":["An unevenly distributed partition key concentrating traffic","Too many GSIs","A large table","TTL enabled"],"answer":[0],"exp":"A skewed partition key sends disproportionate traffic to a few partitions."},
+  {"id":130,"domain":"Troubleshooting and Optimization","q":"A DynamoDB table returns ProvisionedThroughputExceededException. What should you do?","choices":["Increase capacity or use exponential backoff with retries","Delete the table","Disable encryption","Use Scan"],"answer":[0],"exp":"Address throttling by adding capacity and retrying with exponential backoff."},
+  {"id":131,"domain":"Troubleshooting and Optimization","q":"API Gateway returns HTTP 504. What is the likely cause?","choices":["The backend integration took longer than 29 seconds","The API key is invalid","CORS is misconfigured","The stage is missing"],"answer":[0],"exp":"A 504 means the integration exceeded the 29-second timeout."},
+  {"id":132,"domain":"Troubleshooting and Optimization","q":"How can you scale processing when an SQS queue has a growing backlog?","choices":["Use the ApproximateNumberOfMessages metric to scale consumers","Increase visibility timeout","Disable long polling","Reduce batch size"],"answer":[0],"exp":"Scaling consumers based on queue depth clears the backlog."},
+  {"id":133,"domain":"Troubleshooting and Optimization","q":"A Lambda function times out before finishing. What is a valid fix?","choices":["Increase the timeout up to 15 minutes and optimize the code","Increase memory only","Use a DLQ","Add an alias"],"answer":[0],"exp":"Raise the timeout (max 15 min) and optimize long-running work."},
+  {"id":134,"domain":"Troubleshooting and Optimization","q":"What is the recommended retry strategy for throttled API calls?","choices":["Exponential backoff with jitter","Immediate constant retries","No retries","Retry once after a day"],"answer":[0],"exp":"Exponential backoff with jitter avoids retry storms and handles throttling."},
+  {"id":135,"domain":"Troubleshooting and Optimization","q":"Why should message processing be idempotent?","choices":["Because SQS standard queues can deliver messages more than once","Because messages are encrypted","Because FIFO queues are unordered","Because messages expire"],"answer":[0],"exp":"At-least-once delivery means duplicates can occur, so processing must be idempotent."},
+  {"id":136,"domain":"Troubleshooting and Optimization","q":"After fixing a bug, how do you reprocess messages from an SQS dead-letter queue?","choices":["Use DLQ redrive to move messages back to the source queue","Delete the DLQ","Increase retention","Disable the DLQ"],"answer":[0],"exp":"DLQ redrive moves messages back to the source queue for reprocessing."},
+  {"id":137,"domain":"Troubleshooting and Optimization","q":"What does AWS CloudTrail record?","choices":["API activity and account events","Application logs","Metrics","Network packets"],"answer":[0],"exp":"CloudTrail logs API calls and account activity for auditing."},
+  {"id":138,"domain":"Troubleshooting and Optimization","q":"What does VPC Flow Logs capture?","choices":["IP traffic metadata to and from network interfaces","Application errors","Database queries","IAM policies"],"answer":[0],"exp":"Flow Logs record IP traffic metadata for network troubleshooting."},
+  {"id":139,"domain":"Troubleshooting and Optimization","q":"How do applications send trace data to X-Ray?","choices":["Through the X-Ray daemon or SDK","Through CloudTrail","Through S3","Through an API key"],"answer":[0],"exp":"Applications use the X-Ray SDK and/or daemon to send trace data."},
+  {"id":140,"domain":"Troubleshooting and Optimization","q":"A Lambda function in a private VPC subnet cannot reach the internet. What is missing?","choices":["A NAT gateway for outbound internet access","A security group","An API key","A KMS key"],"answer":[0],"exp":"Private subnets need a NAT gateway to reach the internet."},
+  {"id":141,"domain":"Troubleshooting and Optimization","q":"What does enabling API Gateway caching do?","choices":["Reduces backend calls by caching responses","Encrypts responses","Adds authentication","Increases timeout"],"answer":[0],"exp":"Caching stores responses to reduce load and latency on the backend."},
+  {"id":142,"domain":"Troubleshooting and Optimization","q":"What is CloudWatch Embedded Metric Format used for?","choices":["Emitting custom metrics from structured log events","Encrypting logs","Routing events","Caching"],"answer":[0],"exp":"EMF lets you generate custom metrics by writing structured log lines."},
+  {"id":143,"domain":"Troubleshooting and Optimization","q":"How do you enable X-Ray tracing for a Lambda function?","choices":["Enable active tracing on the function","Add an API key","Use a DLQ","Increase memory"],"answer":[0],"exp":"Enable active tracing on the function (and grant X-Ray permissions)."},
+  {"id":144,"domain":"Troubleshooting and Optimization","q":"Why is a DynamoDB Scan expensive on large tables?","choices":["It reads every item and consumes capacity across the table","It cannot use indexes","It requires encryption","It only works on GSIs"],"answer":[0],"exp":"Scan reads the whole table, consuming large amounts of read capacity."},
+  {"id":145,"domain":"Troubleshooting and Optimization","q":"A latency-sensitive Lambda experiences cold starts. What should you configure?","choices":["Provisioned concurrency","Reserved concurrency","A DLQ","A layer"],"answer":[0],"exp":"Provisioned concurrency keeps environments warm to avoid cold starts."},
+  {"id":146,"domain":"Troubleshooting and Optimization","q":"By default, how long are CloudWatch Logs retained?","choices":["Indefinitely until you set a retention period","7 days","30 days","1 year"],"answer":[0],"exp":"Log groups are retained indefinitely unless you configure a retention period."},
+  {"id":147,"domain":"Troubleshooting and Optimization","q":"Which CloudWatch metric indicates Lambda invocations that failed due to function errors?","choices":["Errors","Throttles","Duration","Invocations"],"answer":[0],"exp":"The Errors metric counts invocations that failed because of function errors."},
+  {"id":148,"domain":"Troubleshooting and Optimization","q":"Which feature moves messages from a DLQ back to the source queue?","choices":["DLQ redrive","Visibility timeout","Long polling","Message filtering"],"answer":[0],"exp":"DLQ redrive moves messages back to the source queue for reprocessing."},
+  {"id":149,"domain":"Troubleshooting and Optimization","q":"What do API Gateway access logs record?","choices":["Detailed request and response information","IAM policies","Database queries","KMS keys"],"answer":[0],"exp":"Access logs capture details like caller, latency, and status for each request."},
+  {"id":150,"domain":"Troubleshooting and Optimization","q":"Which SDK behavior helps handle transient failures automatically?","choices":["Built-in retries with backoff","Disabling retries","Using Scan","Using an API key"],"answer":[0],"exp":"AWS SDKs retry transient failures with backoff by default."},
+
+  {"id":151,"domain":"Development with AWS Services","q":"Which two features help reduce AWS Lambda cold start latency? (Choose two.)","choices":["Provisioned concurrency","Increasing function timeout","Smaller deployment packages","Using a dead-letter queue"],"answer":[0,2],"exp":"Provisioned concurrency avoids cold starts, and smaller packages initialize faster."},
+  {"id":152,"domain":"Development with AWS Services","q":"Which two are valid DynamoDB index types? (Choose two.)","choices":["Global secondary index","Local secondary index","Global primary index","Local partition index"],"answer":[0,1],"exp":"DynamoDB supports global secondary indexes (GSI) and local secondary indexes (LSI)."},
+  {"id":153,"domain":"Development with AWS Services","q":"Which two S3 features help protect against accidental object deletion? (Choose two.)","choices":["Versioning","Object Lock","Transfer Acceleration","S3 Select"],"answer":[0,1],"exp":"Versioning keeps prior versions and Object Lock enforces WORM retention."},
+  {"id":154,"domain":"Development with AWS Services","q":"Which two are true about SQS FIFO queues? (Choose two.)","choices":["They preserve message order","They provide exactly-once processing","They have unlimited throughput","They do not support message groups"],"answer":[0,1],"exp":"FIFO queues guarantee ordering and exactly-once processing."},
+  {"id":155,"domain":"Development with AWS Services","q":"Which two services can directly invoke a Lambda function? (Choose two.)","choices":["API Gateway","S3 event notifications","Amazon RDS","AWS KMS"],"answer":[0,1],"exp":"API Gateway and S3 event notifications can invoke Lambda directly."},
+  {"id":156,"domain":"Security","q":"Which two are valid S3 server-side encryption options? (Choose two.)","choices":["SSE-S3","SSE-KMS","SSE-RSA","SSE-IAM"],"answer":[0,1],"exp":"S3 server-side encryption options include SSE-S3, SSE-KMS, and SSE-C."},
+  {"id":157,"domain":"Security","q":"Which two are benefits of using IAM roles instead of long-term access keys? (Choose two.)","choices":["Temporary credentials rotate automatically","They reduce the risk of leaked credentials","They eliminate the need for policies","They disable MFA"],"answer":[0,1],"exp":"Roles provide rotating temporary credentials, reducing the risk of leaked keys."},
+  {"id":158,"domain":"Security","q":"Which two statements about Cognito are correct? (Choose two.)","choices":["User pools handle authentication","Identity pools provide AWS credentials","User pools store S3 objects","Identity pools send emails"],"answer":[0,1],"exp":"User pools authenticate users; identity pools issue temporary AWS credentials."},
+  {"id":159,"domain":"Deployment","q":"Which two are valid CodeDeploy deployment types? (Choose two.)","choices":["In-place","Blue/green","Canary","Linear"],"answer":[0,1],"exp":"CodeDeploy supports in-place and blue/green deployment types."},
+  {"id":160,"domain":"Deployment","q":"Which two are valid Elastic Beanstalk deployment policies? (Choose two.)","choices":["Immutable","Rolling with additional batch","Canary","Linear"],"answer":[0,1],"exp":"Immutable and rolling with additional batch are Beanstalk deployment policies."},
+  {"id":161,"domain":"Deployment","q":"Which two files are used by AWS CI/CD tools? (Choose two.)","choices":["buildspec.yml for CodeBuild","appspec.yml for CodeDeploy","template.json for CodePipeline only","serverless.yml for CodeCommit"],"answer":[0,1],"exp":"CodeBuild uses buildspec.yml and CodeDeploy uses appspec.yml."},
+  {"id":162,"domain":"Troubleshooting and Optimization","q":"Which two are valid causes of high Lambda latency? (Choose two.)","choices":["Cold starts","Insufficient memory and CPU","Using a DLQ","Using an alias"],"answer":[0,1],"exp":"Cold starts and under-provisioned memory/CPU both increase latency."},
+  {"id":163,"domain":"Troubleshooting and Optimization","q":"Which two tools help troubleshoot distributed applications? (Choose two.)","choices":["AWS X-Ray","CloudWatch Logs Insights","AWS KMS","Amazon SES"],"answer":[0,1],"exp":"X-Ray traces requests and Logs Insights queries logs for diagnosis."},
+  {"id":164,"domain":"Troubleshooting and Optimization","q":"Which two are recommended to handle throttling from AWS APIs? (Choose two.)","choices":["Exponential backoff","Adding jitter","Disabling retries","Using root credentials"],"answer":[0,1],"exp":"Exponential backoff with jitter is the recommended retry approach."},
+  {"id":165,"domain":"Development with AWS Services","q":"Which two are valid API Gateway integration types? (Choose two.)","choices":["Lambda proxy","HTTP proxy","S3 proxy","DynamoDB proxy"],"answer":[0,1],"exp":"Valid integrations include Lambda proxy (AWS_PROXY) and HTTP proxy (HTTP_PROXY)."},
+
+  {"id":166,"domain":"Development with AWS Services","q":"Orders for the same customer must be processed in order, and a retried send must not create a second charge. Which design meets both requirements?","choices":["An SQS FIFO queue, with the customer ID as the message group ID and deduplication enabled","An SQS standard queue with short polling","An SNS topic with a filter policy on customer ID","A Kinesis Data Firehose delivery stream into S3"],"answer":[0],"exp":"FIFO queues preserve order within a message group and deduplicate sends during the 5-minute deduplication interval. Standard queues are at-least-once and only best-effort ordered. SNS and Firehose do not give per-customer ordered processing."},
+  {"id":167,"domain":"Development with AWS Services","q":"A web app must let users upload videos up to 5 GB straight to a private S3 bucket. The application servers should not receive the file bytes. What should the developer implement?","choices":["A backend that returns an S3 presigned URL (or presigned POST) the browser uses to upload directly","An API Gateway payload passed through a Lambda function to S3","A DynamoDB item that stores the video as a binary attribute","An SQS message that contains the entire video"],"answer":[0],"exp":"A presigned URL grants time-limited upload permission so the client sends the object directly to S3. API Gateway and Lambda payloads are far too small for a 5 GB object, and a DynamoDB item cannot exceed 400 KB."},
+  {"id":168,"domain":"Development with AWS Services","q":"A Lambda function processes SQS messages in batches of 10. When one message fails, the whole batch is retried and the successful messages run again. How should the function retry only the failed messages?","choices":["Return a partial batch response that lists the failed message IDs in batchItemFailures","Throw an exception so SQS retries every message in the batch","Delete the queue and recreate it after each failure","Switch the event source to an SNS topic"],"answer":[0],"exp":"With ReportBatchItemFailures enabled, Lambda reports which message IDs failed. SQS makes only those messages visible again. Failing the whole invocation retries every message in the batch."},
+  {"id":169,"domain":"Development with AWS Services","q":"Immediately after PutItem, a user must read that item back and see the write. Which DynamoDB read meets this requirement?","choices":["A strongly consistent GetItem or Query (ConsistentRead set to true)","An eventually consistent read","A Scan with a filter expression","A read through DynamoDB Accelerator (DAX)"],"answer":[0],"exp":"Strongly consistent reads return the latest committed write. Eventually consistent reads and DAX can return stale data. A Scan is the wrong access pattern and is still not the tool you use just to get read-after-write consistency."},
+  {"id":170,"domain":"Development with AWS Services","q":"A DynamoDB orders table uses userId as the partition key and orderId as the sort key. The app must list one user's orders that have a given status without reading the whole table. What should you add?","choices":["A global secondary index with partition key userId and sort key status","A filter expression on a Scan","A local secondary index added after the table already exists","A DAX cluster and keep the Scan"],"answer":[0],"exp":"A GSI whose key schema matches the access pattern (userId + status) lets you Query only the relevant items. An LSI must be created with the table and would share the base partition key but use a different sort key. Scan reads every item."},
+  {"id":171,"domain":"Development with AWS Services","q":"Some items have an optional featured attribute. A GSI uses featured as its partition key. Which items are stored in that index?","choices":["Only items that contain the featured attribute","Every item in the base table","Only items that have the base table's sort key","Only items written after the index was created, regardless of attributes"],"answer":[0],"exp":"This is a sparse index. DynamoDB writes an item to a GSI only when the item has both the index partition key and, if defined, the index sort key. Items missing featured are omitted, so the index stays small."},
+  {"id":172,"domain":"Development with AWS Services","q":"A workflow must pause for up to three days until a person approves a request, then continue. The approver is an external web app. Which Step Functions approach fits?","choices":["A task state using the callback pattern (.waitForTaskToken) that waits until the app calls SendTaskSuccess","An Express workflow, because Express executions can run for a year","A Lambda function that sleeps for three days inside the handler","An SQS delay queue, because delay queues support multi-day delays"],"answer":[0],"exp":"Standard workflows can wait up to a year. The callback pattern pauses a task until your application returns the task token. Express executions last at most five minutes. A Lambda function cannot sleep for days, and SQS delay is limited to 15 minutes."},
+  {"id":173,"domain":"Development with AWS Services","q":"You must run millions of short workflows per day. Each one finishes in under a minute and coordinates a few AWS API calls. Cost per state transition matters more than an exactly-once execution history. Which Step Functions type should you use?","choices":["Express workflows","Standard workflows","Activity workers only, with no state machine type","AWS Batch jobs for every state"],"answer":[0],"exp":"Express workflows are built for high-volume, short-lived orchestration and are priced on duration and requests. Standard workflows are better for long-running, auditable, exactly-once processes and cost more per state transition."},
+  {"id":174,"domain":"Development with AWS Services","q":"Click events must land in S3 as batched files for later analytics. The team does not want to write or scale consumer code. Which service should ingest the stream?","choices":["Amazon Data Firehose","Amazon Kinesis Data Streams with a custom consumer on EC2","Amazon SQS with a fleet of pollers that write files","Amazon SNS with an email subscription"],"answer":[0],"exp":"Data Firehose buffers streaming records and delivers them to S3 (and other destinations) without you managing consumers. Kinesis Data Streams and SQS require you to build and scale the consumer that writes the files."},
+  {"id":175,"domain":"Development with AWS Services","q":"Several independent applications must read the same Kinesis Data Streams shard at the same time. Each reader needs its own 2 MB/s throughput instead of sharing the shard's read quota. What should you enable?","choices":["Enhanced fan-out consumers","A larger Lambda memory setting on one shared consumer","Kinesis Data Firehose","Server-side encryption on the stream"],"answer":[0],"exp":"Enhanced fan-out gives each registered consumer a dedicated 2 MB/s pipe per shard using HTTP/2 push. Shared consumers divide the shard's 2 MB/s read capacity. Firehose is a delivery service, not a way to add fan-out readers."},
+  {"id":176,"domain":"Development with AWS Services","q":"A REST API should reject bodies that are missing required JSON fields before Lambda runs. Where should that check live?","choices":["An API Gateway request validator attached to a model on the method","Inside CloudWatch Logs Insights after the request is processed","In a KMS key policy","In the Lambda reserved-concurrency setting"],"answer":[0],"exp":"API Gateway request validation checks parameters and body models and returns 400 without invoking the backend. That cuts cost and keeps invalid traffic out of Lambda."},
+  {"id":177,"domain":"Development with AWS Services","q":"A browser app calling your API Gateway REST API works from curl but fails in the browser with a CORS error on the OPTIONS call. What must you configure?","choices":["An OPTIONS method (or API Gateway CORS support) that returns the required Access-Control-Allow-* headers","An API key and a usage plan","A larger integration timeout","A FIFO SQS queue in front of the method"],"answer":[0],"exp":"Browsers send an OPTIONS preflight and only continue if the response allows the origin, method, and headers. curl does not enforce CORS, so the same request can succeed there. API keys and timeouts do not answer a preflight."},
+  {"id":178,"domain":"Development with AWS Services","q":"A single internal tool needs an HTTPS endpoint for one Lambda function. You do not need API keys, usage plans, request validation, or caching. What is the simplest endpoint?","choices":["A Lambda function URL","An API Gateway REST API with a usage plan","An Application Load Balancer plus an ECS service","A CloudFront distribution in front of an EC2 instance"],"answer":[0],"exp":"A function URL is a built-in HTTPS endpoint for one function, with IAM or none as the auth type. API Gateway is the right choice when you need its API management features. ALB and CloudFront add infrastructure you do not need here."},
+  {"id":179,"domain":"Development with AWS Services","q":"A Lambda function in a private subnet must read AWS Secrets Manager and write objects to S3. The subnet has no NAT gateway and no path to the internet. What should you add?","choices":["An interface VPC endpoint for Secrets Manager and a gateway VPC endpoint for S3","An internet gateway attached directly to the private subnet","A public IP on the Lambda function","A NAT instance only for S3, leaving Secrets Manager on the public internet"],"answer":[0],"exp":"Interface endpoints give private access to Secrets Manager. A gateway endpoint gives private access to S3 through the route table. A private subnet cannot use an internet gateway directly, and Lambda functions do not get public IPs."},
+  {"id":180,"domain":"Development with AWS Services","q":"Some order messages are larger than 256 KB and must still flow through SQS. How should the application send them?","choices":["Store the payload in S3 and send an SQS message that references the object, using the Extended Client Library","Raise the SQS message size quota above 256 KB in the queue settings","Put the payload in the SQS message attributes instead of the body","Compress the payload and assume every message will then fit"],"answer":[0],"exp":"The SQS message size limit is 256 KB and cannot be raised. The Extended Client Library stores the large body in S3 and puts a pointer in the queue. Compression might help some payloads, but it is not a guarantee."},
+  {"id":181,"domain":"Development with AWS Services","q":"A job must run at 02:00 UTC on weekdays. The team does not want a server whose only job is cron. Which service should start the work?","choices":["Amazon EventBridge Scheduler with a cron schedule targeting Lambda","A Lambda function that loops and checks the clock","An SQS delay queue, re-delayed by the consumer every night","AWS CloudTrail, because it can invoke targets on a schedule"],"answer":[0],"exp":"EventBridge Scheduler invokes targets on one-time or recurring schedules without servers. A looping Lambda wastes concurrency. SQS delay cannot represent a weekday calendar, and CloudTrail records API activity rather than running jobs."},
+  {"id":182,"domain":"Development with AWS Services","q":"A product page reads the same DynamoDB items tens of thousands of times per second. Slightly stale data is acceptable. The team wants microsecond reads. What should they put in front of the table?","choices":["DynamoDB Accelerator (DAX)","A Scan on every request with a strongly consistent read","DynamoDB Streams as a read cache","S3 Select against a nightly export"],"answer":[0],"exp":"DAX is an in-memory cache for DynamoDB that serves repeated reads in microseconds. It is eventually consistent with the table. A Scan does the opposite of what this access pattern needs. Streams are a change log, not a cache."},
+  {"id":183,"domain":"Development with AWS Services","q":"Two instances read the same DynamoDB inventory item, then both write a new quantity. Some updates disappear. Which change stops the lost updates?","choices":["A conditional UpdateItem that succeeds only when a version attribute still matches the value that was read","Switch the table to eventual consistency","Enable TTL on the quantity attribute","Add a global secondary index on quantity"],"answer":[0],"exp":"Optimistic locking uses a condition expression on a version number. If another writer already incremented the version, the condition fails and the client must re-read and retry. Consistency mode, TTL, and a GSI do not detect a conflicting write."},
+  {"id":184,"domain":"Development with AWS Services","q":"Ten Lambda functions share a 180 MB unzipped dependency tree. Deployments are slow because every package contains a full copy. How should you share those libraries?","choices":["Publish them in a Lambda layer and attach the layer to each function","Store the libraries in environment variables","Create one alias per function and point all aliases at the same version","Put the libraries in an SQS queue the functions poll at startup"],"answer":[0],"exp":"A layer is mounted into the execution environment and can be attached to many functions (up to five layers). The unzipped function plus layers must stay within 250 MB. Environment variables are capped around 4 KB and are not a file system."},
+  {"id":185,"domain":"Development with AWS Services","q":"You published a new Lambda version. Ten percent of production traffic should go to it, with an instant way to send all traffic back to the old version. What do you configure?","choices":["An alias with weighted routing between the two versions","Reserved concurrency of 10 on the new version","A second function name and a code change in every client","Provisioned concurrency on $LATEST"],"answer":[0],"exp":"Aliases can split traffic by weight between versions, and setting the weight back to zero is the rollback. Reserved concurrency limits how many environments run; it does not split invocations by version. Provisioned concurrency cannot be configured on $LATEST."},
+  {"id":186,"domain":"Development with AWS Services","q":"API Gateway returns 504 to callers. The Lambda integration is configured with a 60-second timeout and the function would finish in about 40 seconds. What is the constraint?","choices":["REST API integration timeout is 29 seconds, so API Gateway gives up before Lambda finishes","Lambda cannot run longer than 29 seconds","The 504 means the API key quota is exhausted","CORS preflight failed, which API Gateway reports as 504"],"answer":[0],"exp":"API Gateway waits at most 29 seconds for an integration response, then returns 504. Lambda itself can run for 15 minutes, so this function is legal but too slow for a synchronous REST integration. Quota problems are 429, and CORS failures are browser-side."},
+  {"id":187,"domain":"Development with AWS Services","q":"A WebSocket API is connected to a chat client. A backend Lambda must push a message to that one connection. What does the backend need?","choices":["The connection ID, saved when the client connected, and a call to the API Gateway Management API @connections URL","A new REST stage deployment on every message","The client's IAM access keys stored in the WebSocket route","An SQS FIFO queue, which can write directly to the socket"],"answer":[0],"exp":"API Gateway stores the live socket under a connection ID. Your integration should persist that ID (for example in DynamoDB) on $connect and call PostToConnection. SQS cannot write to the WebSocket by itself."},
+  {"id":188,"domain":"Development with AWS Services","q":"CloudFront serves a private S3 bucket. Objects must not be readable with a direct S3 URL, but viewers should be able to load them through CloudFront. What should you configure?","choices":["Origin Access Control on the distribution and a bucket policy that allows only that CloudFront distribution","A public bucket policy and Block Public Access turned off","S3 Transfer Acceleration on the bucket","An S3 lifecycle rule that transitions objects to Glacier"],"answer":[0],"exp":"Origin Access Control (OAC) makes CloudFront sign requests to S3. The bucket policy grants s3:GetObject only to the distribution, so the bucket stays private. Transfer Acceleration and Glacier do not control who can read the objects."},
+  {"id":189,"domain":"Development with AWS Services","q":"A service must read three columns from multi-gigabyte CSV objects in S3. Downloading each object into the application is too slow and too expensive. What should it use?","choices":["S3 Select to run a SQL expression and return only the needed bytes","S3 Inventory to query the CSV contents","A presigned URL, because signing also filters columns","Multipart upload"],"answer":[0],"exp":"S3 Select applies SQL to an object and returns a subset, which cuts data transfer and client CPU. S3 Inventory lists objects; it does not query their contents. Multipart upload is for sending data to S3."},
+  {"id":190,"domain":"Development with AWS Services","q":"Producers enqueue jobs that workers must not see until 10 minutes after they are sent. Which SQS feature does that?","choices":["A delay queue or a per-message DelaySeconds value","The visibility timeout","The message retention period","Long polling with WaitTimeSeconds set to 600"],"answer":[0],"exp":"DelaySeconds (on the message or as a queue default) hides new messages for up to 15 minutes. Visibility timeout hides a message after a consumer has already received it. Long polling waits at most 20 seconds for a message to arrive."},
+  {"id":191,"domain":"Development with AWS Services","q":"S3 invokes a Lambda function asynchronously. After the retries are exhausted, the failed event must be kept in an SQS queue for investigation. What should you configure?","choices":["An on-failure destination aimed at the SQS queue","Provisioned concurrency","A longer function timeout only","An SQS event source mapping on the function, with S3 left as it is"],"answer":[0],"exp":"Asynchronous invocations can send success or failure records to a destination (SQS, SNS, Lambda, or EventBridge). A dead-letter queue is the older equivalent for failures. Provisioned concurrency and a longer timeout do not capture the failed event."},
+  {"id":192,"domain":"Development with AWS Services","q":"Session items in DynamoDB must disappear about an hour after they are created. Deletes should not consume write capacity. What should you use?","choices":["A TTL attribute set to the expiry time in epoch seconds","A scheduled Scan that calls DeleteItem for every expired item","An S3 lifecycle rule on the table","A conditional write that deletes items when they are read"],"answer":[0],"exp":"DynamoDB TTL deletes expired items in the background and does not charge write capacity. A Scan-and-delete job does consume capacity. Lifecycle rules apply to S3, not DynamoDB. TTL deletion is asynchronous, so items can remain briefly past the timestamp."},
+  {"id":193,"domain":"Development with AWS Services","q":"The access pattern needs a different sort key, the same partition key as the base table, and strongly consistent reads of that index. Which index do you create, and when?","choices":["A local secondary index, defined when the table is created","A global secondary index, added later, read with ConsistentRead true","A local secondary index added the first time the new query runs","DAX, because DAX indexes can be strongly consistent"],"answer":[0],"exp":"Only an LSI can serve strongly consistent reads, and it must be created with the table. It shares the table partition key and uses an alternate sort key. GSI reads are eventually consistent only."},
+  {"id":194,"domain":"Development with AWS Services","q":"Users in three Regions must read and write the same DynamoDB table with single-digit-millisecond latency in their own Region. What should you deploy?","choices":["A DynamoDB global table replicated across those Regions","A DAX cluster in one Region and latency-based routing","S3 Cross-Region Replication of a nightly export","RDS read replicas in each Region"],"answer":[0],"exp":"Global tables are multi-active: each replica accepts reads and writes and replicates changes. DAX in one Region does not give regional writes. S3 replication and RDS replicas are different services and do not turn a DynamoDB table into a multi-Region table."},
+  {"id":195,"domain":"Development with AWS Services","q":"A Step Functions state receives an array of 40 order IDs and must run the same Lambda function once per ID. Which state type is intended for that?","choices":["A Map state","A Parallel state with 40 branches written out by hand","A Choice state","A Wait state"],"answer":[0],"exp":"Map runs one iterator state for each array element. Parallel runs a fixed set of branches at the same time. Choice picks one branch from rules. Wait only delays the execution."},
+  {"id":196,"domain":"Development with AWS Services","q":"A DynamoDB Query returns 1 MB of items and a LastEvaluatedKey even though more matching items exist. How do you retrieve the rest?","choices":["Issue another Query with ExclusiveStartKey set to the returned LastEvaluatedKey, and repeat until it is absent","Increase the table's read capacity; the next Query then returns everything","Call Scan once with a larger Limit","Wrap the Query in a transaction so the 1 MB cap is removed"],"answer":[0],"exp":"Query and Scan responses are capped at 1 MB. LastEvaluatedKey is the cursor. Passing it as ExclusiveStartKey continues the search. Capacity affects throttling, not the page size, and transactions do not page a Query."},
+  {"id":197,"domain":"Development with AWS Services","q":"A Lambda function constructs a new AWS SDK client and opens a new database connection on every invocation. Warm invocations are still slow. What is the recommended change?","choices":["Create the client and the connection outside the handler so later invocations in the same environment reuse them","Store the connection string in the function name","Call the database from a new function on every request using synchronous recursive invokes","Disable SDK retries"],"answer":[0],"exp":"Objects created outside the handler survive for the life of the execution environment and are reused on warm starts. Building clients and connections inside the handler repeats that work on every call. Recursive synchronous invokes are a separate anti-pattern."},
+  {"id":198,"domain":"Development with AWS Services","q":"The team updates a product row in the database and wants the cache entry updated as part of that same write so readers do not keep serving the old value. Which caching strategy is this?","choices":["Write-through","Lazy loading","Cache-aside loaded only after a TTL expiry","A cache with no TTL and no writes from the application"],"answer":[0],"exp":"Write-through updates the cache whenever the database is updated, so the cache stays current at the cost of a slower write. Lazy loading (cache-aside) fills the cache only on a read miss and can serve stale data until TTL."},
+  {"id":199,"domain":"Development with AWS Services","q":"A Lambda function connects to Amazon RDS for PostgreSQL. Security policy forbids a long-lived database password in the deployment package or in environment variables. What should the function use?","choices":["IAM database authentication, requesting an auth token with the function's execution role","The RDS master user password stored in the function code","A public snapshot of the database","An S3 presigned URL as the database password"],"answer":[0],"exp":"With IAM database authentication, the function generates a short-lived auth token and connects without embedding a password. The execution role needs rds-db:connect. Secrets Manager is the other usual option when you must keep a rotating password."},
+  {"id":200,"domain":"Development with AWS Services","q":"A containerized HTTP API should run without managing EC2 instances. It needs a load balancer, more than 15 minutes of request time is not required, and it is not a fit for Lambda. Which compute choice matches?","choices":["Amazon ECS on AWS Fargate behind an Application Load Balancer","Lambda with a 10 GB container image, because containers cannot run anywhere else","Amazon EC2 instances you patch yourself, launched from a cron job","AWS Batch, because it is the HTTP front door for containers"],"answer":[0],"exp":"Fargate runs ECS tasks without EC2 capacity to manage, and an ALB can route HTTP to the service. Lambda's 15-minute limit and event model are a poor fit for a general long-lived API. Batch is for jobs, not for serving HTTP."},
+  {"id":201,"domain":"Development with AWS Services","q":"Producers publish one event that must update billing, start fulfillment, and send a customer notification, each owned by a different team. Which pattern decouples those consumers?","choices":["Publish to an SNS topic with a separate SQS queue subscribed for each team","Send the event to one SQS queue that all three teams poll and delete from","Put all three actions in one Lambda function","Write the event to a single DynamoDB item that each team Scans"],"answer":[0],"exp":"SNS fan-out delivers one message to many subscribers. A queue per team gives each team its own buffer and retry behavior. One shared queue couples the teams because a delete removes the message for everyone."},
+  {"id":202,"domain":"Development with AWS Services","q":"An HTTP API must authorize requests that carry a JWT issued by Amazon Cognito, with minimal custom code. The team does not need API keys, usage plans, or response caching. Which API Gateway choice fits?","choices":["An HTTP API with a JWT authorizer pointed at the Cognito user pool","A REST API using only an API key for authorization","An HTTP API with a usage plan","A REST API resource policy that decrypts the JWT"],"answer":[0],"exp":"HTTP APIs have a built-in JWT authorizer that validates issuer, audience, and signature. They cost less than REST APIs when you do not need REST-only features. An API key identifies a caller for a usage plan; it does not validate a user token. HTTP APIs do not have usage plans."},
+  {"id":203,"domain":"Development with AWS Services","q":"A Kinesis data stream has one hot shard because almost every record uses the same partition key. Consumers of that shard fall behind while other shards are idle. What should the producer change?","choices":["Spread records across more partition keys so they hash to different shards","Turn on server-side encryption","Increase the HTTP client timeout","Switch the stream to a FIFO SQS queue without changing keys"],"answer":[0],"exp":"Kinesis hashes the partition key to choose a shard, and order is guaranteed only per shard. A single hot key pins traffic to one shard. You need higher-cardinality keys (or an explicit random suffix where order allows) and enough shards for the write rate."},
+  {"id":204,"domain":"Development with AWS Services","q":"A developer wants to test an API Gateway REST API and a Lambda function on their laptop before deploying. The project is defined with AWS SAM. Which command starts the API locally?","choices":["sam local start-api","sam deploy --no-execute-changeset","aws cloudformation detect-stack-drift","sam package only"],"answer":[0],"exp":"sam local start-api runs the API and invokes functions locally. sam deploy ships the stack to AWS. Drift detection compares a deployed stack with its template. sam package uploads artifacts but does not start a local endpoint."},
+  {"id":205,"domain":"Development with AWS Services","q":"You need to run a SQL-like statement against a DynamoDB table from application code without writing a low-level key condition. Which option does DynamoDB provide?","choices":["PartiQL","Amazon Athena over the live table with no export","S3 Select","CloudWatch Logs Insights"],"answer":[0],"exp":"DynamoDB supports PartiQL, a SQL-compatible language, for reads and writes. Athena queries data in S3, not a live DynamoDB table, unless you export or use a connector. S3 Select and Logs Insights query other data."},
+  {"id":206,"domain":"Development with AWS Services","q":"An event-driven app must archive every EventBridge event and be able to replay last Tuesday's events into a new consumer. What should you configure?","choices":["An EventBridge archive and replay to the new consumer's rule or event bus","CloudTrail event history, then resend the events manually","SQS long polling with a 7-day retention as the only store","X-Ray sampling rules"],"answer":[0],"exp":"EventBridge archives store events so you can replay them to an event bus later. CloudTrail is an API audit log, not your application event bus. An SQS queue retains messages only until a consumer deletes them or retention expires, and it is not a replay archive."},
+  {"id":207,"domain":"Development with AWS Services","q":"A Lambda function packaged as a container image is 6 GB. The deploy to Lambda fails when you try to upload it as a zip. What is the right packaging limit and store?","choices":["Publish the image to Amazon ECR and use it as the function package; container images can be up to 10 GB","Zip the image and upload it directly; the zip limit is 10 GB","Attach the image as a Lambda layer; layers can be 6 GB each","Store the image in S3 Glacier Deep Archive and set that as the function code"],"answer":[0],"exp":"Zip deployment packages are limited to 50 MB for direct upload and 250 MB unzipped with layers. Container-image functions are stored in ECR and can be up to 10 GB. Glacier is not a code source for Lambda."},
+  {"id":208,"domain":"Development with AWS Services","q":"Calls to a third-party HTTP API from many Lambda functions should share one API key, a usage quota, and a single place to rotate that key. The functions should not embed the key. What should sit between them and the third party?","choices":["Amazon API Gateway as an HTTP proxy, with the key stored in a stage variable or Secrets Manager and injected by the integration","A public S3 object containing the key","A DynamoDB table with a world-readable item","Hard-code the key in a layer and rotate it by editing every function"],"answer":[0],"exp":"API Gateway can proxy HTTP, apply throttling, and keep the downstream credential out of function code (stage variables or a mapping that reads a secret). Sharing a secret in a public object or a world-readable table exposes it."},
+  {"id":209,"domain":"Development with AWS Services","q":"Which statement about Lambda asynchronous invocation is correct?","choices":["Lambda retries a failed async event twice, then can send it to a destination or dead-letter queue","Lambda retries a failed async event until the 14-day SQS retention expires","Async events are discarded on the first error with no retry option","Async invocation waits for the function response and returns it to the caller"],"answer":[0],"exp":"For asynchronous invokes, Lambda retries twice with delays between attempts. After that the event is dropped unless you configured an on-failure destination or a DLQ. The caller of an async invoke does not receive the function payload."},
+  {"id":210,"domain":"Development with AWS Services","q":"A table must support lookups by orderId alone. Today the only key is customerId + orderDate, and orderId values are unique. What is the usual DynamoDB way to support the new lookup?","choices":["Add a GSI with orderId as the partition key","Change the existing partition key to orderId in place","Add an LSI with a different partition key","Create a CloudFront cache behavior for orderId"],"answer":[0],"exp":"You cannot change the key schema of an existing table or LSI, and an LSI cannot use a different partition key. A GSI can use orderId as its own partition key and can be added to a live table. CloudFront does not index DynamoDB items."},
+
+  {"id":211,"domain":"Security","q":"A Lambda function must use a database password that security requires to rotate every 30 days without a code deploy. Where should the password live?","choices":["AWS Secrets Manager, with a rotation Lambda on a schedule","A plaintext environment variable set once at deploy time","A comment in the CloudFormation template","An S3 object with public-read ACL"],"answer":[0],"exp":"Secrets Manager stores the secret encrypted and can rotate it on a schedule using a rotation function. You update the secret without shipping a new build. Environment variables are frozen into the version you deployed. A public object exposes the password."},
+  {"id":212,"domain":"Security","q":"Configuration values do not need rotation. They must be encrypted with a KMS key and readable by applications through an API. Cost should stay low. Which store fits?","choices":["SSM Parameter Store parameters of type SecureString","Secrets Manager for every value, because Parameter Store cannot encrypt","Lambda environment variables only, with no KMS key","A private AMI that contains a config file baked in at build"],"answer":[0],"exp":"SecureString parameters are encrypted with KMS. Standard parameters cost less than Secrets Manager when you do not need automatic rotation. Environment variables are visible to anyone who can read the function configuration and are not a configuration service."},
+  {"id":213,"domain":"Security","q":"A bucket policy must reject any PutObject that is not encrypted with a specific customer managed KMS key. Which approach enforces that?","choices":["A Deny statement conditioned on the encryption header and the KMS key ID not matching the required values","Turn on S3 Block Public Access","Add an IAM permission boundary to every developer","Enable S3 versioning"],"answer":[0],"exp":"A bucket policy Deny with conditions on s3:x-amz-server-side-encryption and s3:x-amz-server-side-encryption-aws-kms-key-id blocks unencrypted or wrongly encrypted uploads. Block Public Access, permission boundaries, and versioning do not check the encryption headers."},
+  {"id":214,"domain":"Security","q":"A developer in account A must invoke a Lambda function in account B. Account A's IAM policy already allows lambda:InvokeFunction on that function ARN. Invocations still fail with AccessDenied. What else is required?","choices":["A resource-based policy on the function in account B that allows the principal in account A","A bucket policy on an S3 bucket in account A","Turning off the execution role in account B","An API key shared in both accounts"],"answer":[0],"exp":"Cross-account Lambda invokes need both an identity policy on the caller and a resource-based policy on the function. The execution role is what the function uses when it calls other services; it does not grant outsiders the right to invoke it."},
+  {"id":215,"domain":"Security","q":"A private REST API must be callable only from a specific VPC, not from the public internet. What should you configure?","choices":["An interface VPC endpoint for execute-api, a private API endpoint type, and a resource policy that allows that VPC endpoint","An API key marked private","A Cognito user pool with a public hosted UI only","A CloudFront distribution with a signed cookie"],"answer":[0],"exp":"Private API Gateway endpoints are reached through an interface VPC endpoint (execute-api). The resource policy should limit which VPC endpoints (or VPCs) can call the API. An API key is not network isolation. CloudFront is a public edge network."},
+  {"id":216,"domain":"Security","q":"A partner account assumes an IAM role in your account to upload reports. You must prevent a confused deputy, where the partner could be tricked into using the role against the wrong tenant. What do you require in the role trust policy?","choices":["A condition on sts:ExternalId that matches a value you issued to that partner","A permission boundary that allows s3:*","MFA on your account's root user only","An S3 ACL grant to AllUsers"],"answer":[0],"exp":"sts:ExternalId in the trust policy is the standard confused-deputy control for cross-account AssumeRole. The partner must pass the external ID you gave them. A broad permission boundary does not identify the intended tenant, and a public ACL makes the problem worse."},
+  {"id":217,"domain":"Security","q":"An IAM identity policy allows s3:GetObject on a bucket. The bucket policy contains an explicit Deny for that same principal and action. What is the result?","choices":["Access is denied, because an explicit deny overrides the allow","Access is allowed, because identity policies outrank bucket policies","Access is allowed only if the object is encrypted","Access is allowed for 15 minutes, then denied"],"answer":[0],"exp":"IAM evaluation ends in deny if any applicable policy has an explicit Deny. Allows from other policies cannot override it. Encryption and time do not change that rule."},
+  {"id":218,"domain":"Security","q":"A mobile app signs users in with an Amazon Cognito user pool. Those users must then upload objects to S3 under their own prefix with temporary AWS credentials. What do you add?","choices":["A Cognito identity pool that trusts the user pool and maps users to an IAM role","The account root access keys embedded in the mobile binary","An IAM user per customer, created by the app with CreateUser","A KMS key policy that allows anonymous decrypt"],"answer":[0],"exp":"User pools authenticate the person and issue tokens. Identity pools exchange a supported identity (including a user pool token) for temporary credentials from an IAM role. Shipping long-term keys in the app exposes the account."},
+  {"id":219,"domain":"Security","q":"A CI role deploys application stacks. Even if someone attaches AdministratorAccess to that role, it must never be able to touch IAM or KMS. Which control enforces the ceiling?","choices":["A permissions boundary on the role that excludes IAM and KMS actions","A trust policy that lists the allowed services","An S3 bucket policy","A longer session duration on AssumeRole"],"answer":[0],"exp":"A permissions boundary is the maximum permissions the role can have. The effective permissions are the intersection of the identity policy and the boundary. The trust policy only controls who can assume the role. A longer session does not reduce privileges."},
+  {"id":220,"domain":"Security","q":"An application must encrypt a 40 MB file with a KMS key. A direct call to the KMS Encrypt API fails because of the payload size. What is the correct pattern?","choices":["Call GenerateDataKey, encrypt the file locally with the plaintext data key, and store the encrypted data key with the file","Split the file into 4 KB chunks and call Encrypt on each chunk with no data key","Upload the file to a public S3 bucket and rely on bucket ACLs as encryption","Hash the file with MD5 and store the hash as the ciphertext"],"answer":[0],"exp":"KMS Encrypt and Decrypt accept at most 4 KB. Envelope encryption uses a data key for the file and KMS only to protect that data key. That is also how SSE-KMS protects S3 objects."},
+  {"id":221,"domain":"Security","q":"Security wants an audit trail of who called KMS Decrypt and GenerateDataKey. Which service records those API calls?","choices":["AWS CloudTrail","VPC Flow Logs","Amazon CloudFront access logs","AWS X-Ray"],"answer":[0],"exp":"CloudTrail records KMS API calls, including the caller identity and the key. Flow Logs show IP traffic metadata. CloudFront logs show HTTP edge requests. X-Ray shows application traces, not the KMS control-plane audit."},
+  {"id":222,"domain":"Security","q":"Clients send a custom Authorization header that is not a Cognito JWT and not AWS SigV4. API Gateway must accept or reject the call with your own logic and cache the decision briefly. What do you use?","choices":["A Lambda authorizer (request authorizer)","A Cognito user pool authorizer","IAM authorization on the method","An API key requirement only"],"answer":[0],"exp":"A Lambda request authorizer can inspect headers and invoke your validation logic, and its result can be cached. A Cognito authorizer only validates Cognito tokens. IAM auth requires SigV4. An API key is not custom authorization."},
+  {"id":223,"domain":"Security","q":"A customer managed symmetric KMS key protects data. Compliance requires annual rotation of the key material without changing the key ID that applications use. What should you enable?","choices":["Automatic key rotation on the customer managed key","A new key every year and a rewrite of every ciphertext to a new key ID on the same day","Rotation of an AWS owned key from the KMS console","SSE-C, and store the customer key in the bucket policy"],"answer":[0],"exp":"Automatic rotation keeps the same key ID and rotates the backing material (about once a year, or on a custom period). Existing ciphertext can still be decrypted. AWS owned keys are not customer-managed. SSE-C means you supply the key yourself on each request."},
+  {"id":224,"domain":"Security","q":"An EC2 application uses a long-term access key stored in a file on the instance. Which replacement follows AWS security guidance?","choices":["Attach an instance profile with an IAM role and remove the access key from the instance","Create an access key for the root user and copy it to the same file","Put the access key in a public SSM parameter","Switch the key to an SES SMTP password and keep using it for all AWS APIs"],"answer":[0],"exp":"An instance profile delivers temporary credentials from a role through the instance metadata service, and those credentials rotate. Long-term keys on disk are a common leak. Root keys should not be used for applications."},
+  {"id":225,"domain":"Security","q":"You create a presigned S3 URL with temporary credentials that expire in 15 minutes. The URL's own expiry is set to 7 days. How long can a client actually use the URL?","choices":["About 15 minutes, because a presigned URL cannot outlive the credentials that signed it","7 days, because the URL expiry overrides the credential lifetime","Until the object is deleted, regardless of either expiry","24 hours, which is the fixed lifetime of every presigned URL"],"answer":[0],"exp":"The signature is tied to the signing credentials. When those credentials expire, the URL stops working even if ExpiresIn was longer. With long-term IAM user keys, SigV4 presigned URLs can last up to 7 days."},
+  {"id":226,"domain":"Security","q":"New S3 buckets in the account must not be made public by an ACL or a bucket policy, even if a developer tries. What do you turn on?","choices":["S3 Block Public Access at the account level","A customer managed KMS key with automatic rotation","Amazon Inspector on the account","Server access logging on one existing bucket"],"answer":[0],"exp":"Account-level Block Public Access overrides ACLs and policies that would grant public access, including on buckets created later. KMS rotation, Inspector, and access logs do not block a public policy."},
+  {"id":227,"domain":"Security","q":"Only deployment packages signed by your publisher profile may be deployed to a Lambda function. Which feature enforces that?","choices":["A code signing configuration that uses AWS Signer","A KMS key policy on the execution role","S3 Object Lock on the source bucket","MFA delete on the deployment bucket"],"answer":[0],"exp":"Lambda code signing checks the signature on the deployment package against signing profiles in a code signing configuration. Unsigned or untrusted packages are rejected. Object Lock and MFA delete protect objects from deletion; they do not verify the publisher."},
+  {"id":228,"domain":"Security","q":"A developer assumes a role and must further restrict that session so it can read only one prefix, without editing the role's policies. What do they pass to AssumeRole?","choices":["A session policy that allows s3:GetObject only on that prefix","A new permissions boundary, which AssumeRole can attach for one session by the same parameter","The root password","An S3 ACL for AllUsers"],"answer":[0],"exp":"A session policy is an inline policy passed with AssumeRole. The session's permissions are the intersection of the role's policies and the session policy. It does not change the role for anyone else. AssumeRole does not attach a permissions boundary for one call."},
+  {"id":229,"domain":"Security","q":"A key policy on a customer managed key does not grant the account access. An IAM policy in the same account allows kms:Decrypt for a developer role. Can the role decrypt?","choices":["No. The key policy does not trust the account, so the IAM allow has nothing to attach to","Yes. IAM identity policies always override key policies","Yes, but only for the first 4 KB","Yes, if the developer also has an S3 bucket policy"],"answer":[0],"exp":"A KMS key policy is the root of access. IAM policies in the account can grant key use only if the key policy allows the account (or that principal) to delegate. If the key policy never grants the account, the IAM allow is not enough."},
+  {"id":230,"domain":"Security","q":"Two S3 encryption requirements: objects must be encrypted at rest, and every use of the key must show up as a KMS API call in CloudTrail. Which server-side option meets both?","choices":["SSE-KMS","SSE-S3","SSE-C with a key that S3 stores for you","Client-side encryption with a key you then upload next to the object in the same bucket"],"answer":[0],"exp":"SSE-KMS encrypts objects with a KMS key and the KMS calls are logged in CloudTrail. SSE-S3 uses S3-managed keys and does not give you those KMS events. With SSE-C, S3 does not store the key. Putting a client-side key beside the object exposes it."},
+  {"id":231,"domain":"Security","q":"Which two statements about granting S3 access are correct? (Choose two.)","choices":["In the same account, an IAM allow can be enough if no explicit deny exists","Cross-account access requires the bucket policy to allow the other account's principal","A presigned URL can be created by someone who has no access to the object, and it will still work","Block Public Access only blocks unencrypted objects"],"answer":[0,1],"exp":"Same-account access can be granted by IAM or by the bucket policy. Cross-account access needs the resource policy to allow the outside principal (and that principal still needs an identity policy allow). A signer cannot grant more access than they have. Block Public Access is about public grants, not encryption."},
+  {"id":232,"domain":"Security","q":"Which two are appropriate ways for application code to obtain AWS credentials? (Choose two.)","choices":["An IAM role attached to Lambda, ECS, or EC2","A Cognito identity pool that vends temporary credentials","A long-term access key compiled into a mobile app","The root account access key in an environment variable"],"answer":[0,1],"exp":"Compute roles and Cognito identity pools both provide temporary credentials that rotate. Long-term keys in a client binary or root keys in an environment are common incident paths and should not be used."},
+  {"id":233,"domain":"Security","q":"A public website stores user profile pictures in S3. Each browser session may load dozens of images, and you do not want to sign a new URL for every image. What should CloudFront use?","choices":["Signed cookies","One signed URL that grants access to the whole bucket forever","A public ACL on every image","SSE-C, because encryption replaces access control"],"answer":[0],"exp":"A signed cookie authorizes many requests under a path without changing each URL. A never-expiring URL for the whole bucket is broader than a typical session grant. Public ACLs remove the restriction entirely. Encryption does not decide who is allowed to fetch an object."},
+  {"id":234,"domain":"Security","q":"WAF must block obvious SQL injection attempts and apply a rate limit before requests reach a REST API. Where can you attach the web ACL?","choices":["AWS WAF associated with the API Gateway stage","A security group on the Lambda function","A network ACL on a private subnet that Lambda does not use","An SQS redrive policy"],"answer":[0],"exp":"AWS WAF can be associated with API Gateway REST APIs, CloudFront, and Application Load Balancers. Lambda has no security group unless it is attached to a VPC, and a security group cannot parse HTTP for SQL injection. An NACL or an SQS policy is the wrong layer."},
+
+  {"id":235,"domain":"Deployment","q":"A CloudFormation update might replace the production database. The team wants to see every add, modify, and delete before anything changes. What should they create?","choices":["A change set, review it, then execute it","A stack deletion with DeletionPolicy Retain, then a new stack","A drift report, then update the stack immediately","A new account and copy the resources by hand"],"answer":[0],"exp":"A change set is a preview of what CloudFormation will do. Nothing in the live stack changes until you execute it. Drift detection describes changes already made outside the template. Deleting the stack is not a preview."},
+  {"id":236,"domain":"Deployment","q":"Deleting the application stack must remove the compute resources but leave the production S3 bucket and its objects in the account. What do you set on the bucket?","choices":["DeletionPolicy Retain","DeletionPolicy Delete","A stack termination protection flag on the bucket resource only","UpdateReplacePolicy Delete"],"answer":[0],"exp":"DeletionPolicy Retain keeps the bucket when the stack is deleted. Delete (the default for many resources) removes it. Termination protection blocks deletion of the whole stack, not one resource. UpdateReplacePolicy applies when a resource is replaced during an update, not when the stack is deleted."},
+  {"id":237,"domain":"Deployment","q":"The pipeline should pull source from GitHub, run unit tests, wait for a person to approve, then deploy to production. Which design matches?","choices":["CodePipeline with a source action, a CodeBuild action, a manual approval action, and a deploy action","A single CodeBuild project that deploys to production as soon as tests pass, with no approval","CodeDeploy on EC2 with no source stage","CloudFormation drift detection on a schedule"],"answer":[0],"exp":"CodePipeline stages run in order. CodeBuild runs the tests, a manual approval action pauses the pipeline, and a deploy action (CloudFormation, CodeDeploy, ECS, and others) ships the artifact. Drift detection does not promote a build."},
+  {"id":238,"domain":"Deployment","q":"CodeBuild must docker build an image and push it to Amazon ECR. The build fails with an authorization error on the push. Which change fixes the permission problem?","choices":["Grant the CodeBuild service role permission to authenticate to ECR and push the image","Put the ECR password in buildspec.yml and commit it","Run the build without a service role so it uses the root account","Switch the build file from buildspec.yml to appspec.yml"],"answer":[0],"exp":"CodeBuild uses its service role for AWS API calls during the build. That role needs ECR permissions such as GetAuthorizationToken and image push actions. Secrets do not belong in the repo. appspec.yml is for CodeDeploy, and a project always uses a service role."},
+  {"id":239,"domain":"Deployment","q":"An in-place CodeDeploy deployment to EC2 must run a script after the new files are copied but before the application process starts. Where do you declare that hook?","choices":["In the hooks section of appspec.yml, using AfterInstall","In buildspec.yml under post_build","In a CloudFormation WaitCondition","In the ECR repository policy"],"answer":[0],"exp":"appspec.yml tells CodeDeploy which files to copy and which scripts to run at each lifecycle hook. AfterInstall runs after files are installed and before ApplicationStart. buildspec.yml is for CodeBuild."},
+  {"id":240,"domain":"Deployment","q":"Elastic Beanstalk must deploy a new version with no reduction in capacity, and a failed health check should make rollback straightforward. Extra instances during the deploy are acceptable. Which policy fits?","choices":["Immutable","All at once","Rolling","Rolling with additional batch, because it also launches a second full environment"],"answer":[0],"exp":"An immutable deployment launches a second set of instances and switches over only if they pass health checks, so rollback is returning traffic to the original instances. All at once causes downtime. Rolling reduces capacity. Rolling with additional batch keeps capacity but updates instances in the existing environment."},
+  {"id":241,"domain":"Deployment","q":"A template contains AWS::Serverless::Function resources. CloudFormation must turn them into normal Lambda, IAM, and API Gateway resources. What makes that expansion happen?","choices":["The AWS::Serverless-2016-10-31 transform","A CodeDeploy deployment group","An ECR replication rule","A Beanstalk .ebextensions file"],"answer":[0],"exp":"The SAM transform is a CloudFormation macro. It expands serverless resources into standard resources when the stack is deployed. CodeDeploy, ECR, and .ebextensions do not transform the template."},
+  {"id":242,"domain":"Deployment","q":"The same network stack must be deployed to 15 accounts in two Regions, and later updates should roll out from one place. What should you use?","choices":["CloudFormation StackSets","One nested stack in a single account","Elastic Beanstalk saved configurations","CodeBuild local"],"answer":[0],"exp":"StackSets create and update stack instances across accounts and Regions from one administrator account. Nested stacks compose templates inside one stack. Beanstalk saved configurations and CodeBuild local do not fan out infrastructure across an organization."},
+  {"id":243,"domain":"Deployment","q":"Someone changed a security group in the console. The CloudFormation stack status is still UPDATE_COMPLETE, but the live resource no longer matches the template. Which feature reports that?","choices":["Drift detection","A change set that has not been executed","Automatic rollback","DeletionPolicy Snapshot"],"answer":[0],"exp":"Drift detection compares live resources with the template expectation and reports which ones differ. A change set previews a future update. Rollback runs when a stack operation fails. Snapshot is a deletion behavior for resources such as RDS, not a comparison."},
+  {"id":244,"domain":"Deployment","q":"Traffic to the Prod alias of a Lambda function should move to a new version ten percent at a time, and shift back automatically if CloudWatch alarms fire. What should run that shift?","choices":["CodeDeploy with a canary or linear configuration and an alarm","An in-place CodeDeploy deployment to an EC2 Auto Scaling group","An Elastic Beanstalk all-at-once policy","A manual edit of every client's function name"],"answer":[0],"exp":"CodeDeploy can shift traffic between Lambda versions behind an alias using canary or linear configurations and roll back when an alarm enters ALARM. EC2 in-place and Beanstalk all-at-once are different deployment models."},
+  {"id":245,"domain":"Deployment","q":"An ECS task definition references a container image that must be stored in AWS and scanned as part of the pipeline. Where should the image be pushed?","choices":["Amazon ECR","AWS CodeCommit","SSM Parameter Store","AWS CodeDeploy revisions in an appspec hook"],"answer":[0],"exp":"ECR is the managed registry for container images and can scan them. CodeCommit stores Git repos, not container images. Parameter Store holds configuration. CodeDeploy revisions are deployment bundles, not an image registry."},
+  {"id":246,"domain":"Deployment","q":"An EC2 instance in a CloudFormation stack should not be marked CREATE_COMPLETE until the application process is listening. The instance user data can signal success or failure. What do you add to the resource?","choices":["A CreationPolicy, and have the instance call cfn-signal","A DeletionPolicy of Snapshot","A stack policy that denies all updates","DependsOn pointing at an S3 bucket that is unrelated"],"answer":[0],"exp":"CreationPolicy tells CloudFormation to wait for a success signal (or a count of signals) before completing the resource. cfn-signal sends that result. If the signal is a failure or the timeout expires, the resource creation fails and the stack can roll back."},
+  {"id":247,"domain":"Deployment","q":"Three application stacks need the same VPC and subnets, which another stack already created. You want a stack update to fail if those exports are still in use. How should the application templates refer to them?","choices":["Import the exported output values with Fn::ImportValue","Copy the subnet IDs into each template as literals","Use a ChangeSet name as the subnet ID","Read the values from an X-Ray annotation"],"answer":[0],"exp":"Outputs can be exported, and other stacks import them with Fn::ImportValue. CloudFormation will not let you change or delete an export that stacks still import. Hard-coded IDs drift. Change sets and X-Ray are unrelated to cross-stack references."},
+  {"id":248,"domain":"Deployment","q":"A developer runs cdk deploy on an AWS CDK app. What does CDK use to create the resources?","choices":["It synthesizes a CloudFormation template and deploys that stack","It applies a Terraform plan","It builds an Elastic Beanstalk environment only","It creates resources with no recorded template"],"answer":[0],"exp":"The AWS CDK app is code that synthesizes a CloudFormation template. cdk deploy then creates or updates the CloudFormation stack. You can run cdk synth to inspect the template without deploying."},
+  {"id":249,"domain":"Deployment","q":"An Elastic Beanstalk worker environment should process background jobs. Where does a worker tier get those jobs?","choices":["From an SQS queue that the worker daemon polls","From a CloudFront behavior","From a manual SSH session on each instance","From a DynamoDB Scan once per deploy"],"answer":[0],"exp":"Beanstalk worker environments run a daemon that reads messages from SQS and posts them to your application. CloudFront is a CDN. SSH and a one-time Scan are not the worker-tier integration."},
+  {"id":250,"domain":"Deployment","q":"The table name and the desired instance count differ between test and prod, but the template should stay the same file. How do you supply those values at deploy time?","choices":["CloudFormation parameters passed when the stack is created or updated","Separate copies of the template with the values hard-coded","A drift detection report","CodeDeploy lifecycle hooks that edit the template during ApplicationStart"],"answer":[0],"exp":"Parameters are the inputs to a template. You pass different values per stack without forking the file. Mappings are another option when the choices are known ahead of time. Drift detection and CodeDeploy hooks do not parameterize a template."},
+  {"id":251,"domain":"Deployment","q":"A stack update fails halfway through. The stack status becomes UPDATE_ROLLBACK_COMPLETE and the previous resources are back. Which feature did that?","choices":["Automatic rollback to the last known stable template state","Drift detection","A manual approval action","Termination protection"],"answer":[0],"exp":"By default CloudFormation rolls a failed update back so the stack returns to the previous template configuration. Drift detection only reports differences. Manual approval belongs to a pipeline. Termination protection stops accidental stack deletion."},
+  {"id":252,"domain":"Deployment","q":"Docker builds in CodeBuild fail while running docker build. The buildspec is correct and the role can push to ECR. The project uses a standard image. What project setting is required to run Docker?","choices":["Privileged mode, so the build container can talk to the Docker daemon","A CodeDeploy blue/green deployment configuration","DeletionPolicy Retain on the project","An API Gateway canary release"],"answer":[0],"exp":"Privileged mode grants the build container the access it needs to start Docker (for example building and pushing images). The other options are unrelated to running a Docker daemon inside CodeBuild."},
+  {"id":253,"domain":"Deployment","q":"You want a second Elastic Beanstalk environment with the new version, then to move the public URL to it and keep the old environment for a fast rollback. What is that operation?","choices":["Swap the environment CNAMEs (blue/green)","All at once on the single environment","A rolling deployment that terminates the old instances before the new ones are healthy","Delete the application and recreate it with the same name"],"answer":[0],"exp":"Two environments (blue and green) plus a CNAME swap moves traffic at the DNS name Beanstalk owns. Swapping back is the rollback. All at once and a careless rolling update change the live environment in place. Deleting the application removes both versions' home."},
+  {"id":254,"domain":"Deployment","q":"A SAM template sets timeout, runtime, and memory under Globals for functions. One function needs a longer timeout. How do you override it?","choices":["Set Timeout on that function's properties; it overrides the Globals value","Edit the expanded template in CloudFormation after every deploy by hand","Change the Globals section only, which cannot be overridden","Put the override in appspec.yml"],"answer":[0],"exp":"SAM Globals apply shared defaults. A property on an individual AWS::Serverless::Function overrides the global value for that function. You should not hand-edit the transformed template, and appspec.yml is not how SAM properties are set."},
+  {"id":255,"domain":"Deployment","q":"Which two statements about CodeDeploy deployment types are correct? (Choose two.)","choices":["In-place deployments stop the application on existing instances and update them there","Blue/green deployments shift traffic to a new set of instances or tasks","In-place is the only type supported for Lambda aliases","Blue/green requires you to delete the application after every success"],"answer":[0,1],"exp":"In-place updates the existing fleet. Blue/green launches a replacement environment and shifts traffic, which is also how Lambda alias and ECS blue/green deployments work. Lambda traffic shifting is not an EC2-style in-place deployment."},
+  {"id":256,"domain":"Deployment","q":"Which two Elastic Beanstalk policies keep the site available during a deployment? (Choose two.)","choices":["Immutable","Rolling with additional batch","All at once","A policy that terminates every instance before launching replacements"],"answer":[0,1],"exp":"Immutable launches a parallel set of instances, and rolling with additional batch adds capacity so the environment stays at full size while batches update. All at once updates every instance together and causes downtime."},
+
+  {"id":257,"domain":"Troubleshooting and Optimization","q":"The IteratorAge metric for a Lambda function reading from Kinesis keeps climbing. The function's Errors metric is near zero. What does the rising iterator age mean?","choices":["The consumer is not keeping up with the stream; records are waiting longer before they are processed","The function is cold-starting less often","KMS rotation failed","API Gateway integration timed out at 29 seconds"],"answer":[0],"exp":"Iterator age is how long the newest record has been waiting at the iterator Lambda is using. A rising age means processing is falling behind the producers. Look at shard count, batch size, parallelization, and function duration. A quiet error metric means the function is succeeding but too slowly."},
+  {"id":258,"domain":"Troubleshooting and Optimization","q":"Messages from an SQS queue reappear and get processed twice. The Lambda timeout is 60 seconds and the queue visibility timeout is 30 seconds. What should you change?","choices":["Raise the visibility timeout so a message stays hidden until processing finishes; for Lambda, AWS recommends at least six times the function timeout","Lower the visibility timeout to 0 so messages are deleted immediately on receive","Turn off long polling","Shorten the Lambda timeout to 1 second without changing the code"],"answer":[0],"exp":"If the visibility timeout expires before the consumer finishes and deletes the message, another consumer can receive it. AWS recommends a visibility timeout of at least six times the Lambda timeout for SQS event source mappings, because of how retries work. Setting it to zero makes duplicates more likely."},
+  {"id":259,"domain":"Troubleshooting and Optimization","q":"Most inventory items use the partition key value OPEN, and that partition is throttled while others are idle. Adaptive capacity has not removed the problem. What design change addresses the hot key?","choices":["Use a high-cardinality partition key, or write-shard the hot value by adding a suffix","Add an LSI on the same OPEN value","Turn off encryption","Replace Query with Scan"],"answer":[0],"exp":"A partition key shared by a huge share of traffic creates a hot partition. Adaptive capacity can move throughput, but a single item collection still has limits. Spread writes across more key values. An LSI uses the same partition key, so it does not spread the load."},
+  {"id":260,"domain":"Troubleshooting and Optimization","q":"API Gateway Latency is high, but IntegrationLatency for the same period is low. Where is the extra time being spent?","choices":["Inside API Gateway, for example authorization, request or response mapping, or WAF, rather than in the backend","In the Lambda function, because IntegrationLatency excludes API Gateway overhead only when the function is slow","In DynamoDB Streams","In SQS long polling"],"answer":[0],"exp":"Latency is the total time at API Gateway. IntegrationLatency is the time spent waiting on the backend. If Latency is much higher, the gap is in API Gateway itself. The backend is not the slow part in this reading."},
+  {"id":261,"domain":"Troubleshooting and Optimization","q":"The X-Ray service map shows a Lambda function, but the HTTP calls that function makes to a partner API do not appear. Active tracing is on. What is missing?","choices":["Instrument the HTTP client with the X-Ray SDK so those calls become subsegments","A dead-letter queue","An API Gateway usage plan","S3 Transfer Acceleration"],"answer":[0],"exp":"Active tracing creates a segment for the Lambda invocation. Downstream HTTP calls show up only when the SDK wraps the client (or you add subsegments). A DLQ, a usage plan, and Transfer Acceleration do not add trace data."},
+  {"id":262,"domain":"Troubleshooting and Optimization","q":"You must filter X-Ray traces for a specific userId. Today userId is stored where nothing searchable can see it. What should the application record?","choices":["An annotation named userId, because annotations are indexed","Metadata named userId, because metadata is indexed and annotations are not","A CloudWatch dimension on the account's billing metric","A VPC Flow Log field"],"answer":[0],"exp":"Annotations are indexed and can be used in filter expressions. Metadata is stored with the trace but is not indexed, so you cannot filter traces by a metadata value. Billing dimensions and flow logs do not filter X-Ray traces."},
+  {"id":263,"domain":"Troubleshooting and Optimization","q":"A log group is retaining every Lambda log forever and the storage cost is growing. The team only needs 30 days of logs. What do you change?","choices":["Set the log group's retention period to 30 days","Delete the function so CloudWatch stops billing stored logs immediately with no other setting","Turn off X-Ray sampling","Reduce the Lambda memory setting"],"answer":[0],"exp":"Log groups keep data indefinitely until you set retention. A retention policy expires older log events. Deleting the function does not by itself set a retention policy on an existing group. X-Ray sampling and memory size do not delete stored logs."},
+  {"id":264,"domain":"Troubleshooting and Optimization","q":"Users receive errors from an API backed by Lambda. The Lambda Errors metric is flat, while Throttles is high and account ConcurrentExecutions is at the regional quota. What is happening?","choices":["Invocations are being throttled because the account is out of concurrency; throttles are not counted in Errors","The function is crashing, which only increments Throttles","DynamoDB TTL is deleting the functions","API Gateway caching is returning 500 responses"],"answer":[0],"exp":"Errors counts invocations that ran and failed. Throttles counts invocations that Lambda rejected because concurrency was exhausted. Those requests never enter the function, so Errors stays flat. Ask for a quota increase, reduce other functions' concurrency, or reserve concurrency carefully."},
+  {"id":265,"domain":"Troubleshooting and Optimization","q":"A Lambda function can reach public AWS APIs when it is not attached to a VPC. After you attach it to a private subnet to call an internal service, it can no longer reach Secrets Manager. The subnet has no NAT. What is the usual fix?","choices":["Add an interface VPC endpoint for Secrets Manager, and allow the function security group to use it","Give the Lambda function a public IP in the console","Open port 443 on the internet gateway for the private subnet","Store the secret in the function name"],"answer":[0],"exp":"A VPC-attached function uses your subnets for all outbound traffic. Without NAT or an interface endpoint, it cannot reach Secrets Manager. Lambda does not assign public IPs. A private subnet does not have an internet gateway route."},
+  {"id":266,"domain":"Troubleshooting and Optimization","q":"Clients of a REST API keep receiving an old JSON body for a GET method right after a backend fix. API Gateway caching is enabled on the stage. What should you do first?","choices":["Flush the stage cache, and confirm the cache TTL and cache key","Increase the Lambda timeout to 15 minutes","Disable SQS long polling","Turn on S3 versioning"],"answer":[0],"exp":"A stage cache can keep serving the previous response until the TTL ends or you flush it. Also check which headers and parameters are part of the cache key. The Lambda timeout, SQS, and S3 versioning do not explain a stale cached API response."},
+  {"id":267,"domain":"Troubleshooting and Optimization","q":"A production call failed with AccessDenied on ssm:GetParameter. You need the caller identity, the parameter name, the time, and the error code. Where do you look?","choices":["The CloudTrail event for that API call","VPC Flow Logs for port 443","An X-Ray annotation that IAM writes automatically for every denied call","The S3 server access log of the deployment bucket"],"answer":[0],"exp":"CloudTrail management events include userIdentity, eventName, request parameters, and errorCode for API calls such as ssm:GetParameter. Flow Logs do not include IAM actions. X-Ray does not record every IAM denial. S3 access logs cover S3 object requests."},
+  {"id":268,"domain":"Troubleshooting and Optimization","q":"A CPU-heavy image resize in Lambda often uses the full timeout at 128 MB of memory. There is little network I/O. Which change usually cuts the duration?","choices":["Increase memory, which also increases the CPU share","Add a dead-letter queue","Lower the timeout so the function fails faster","Switch the trigger from synchronous to a FIFO queue without changing memory"],"answer":[0],"exp":"Lambda allocates CPU in proportion to memory. Raising memory speeds CPU-bound work and can reduce billed duration enough to offset the higher memory rate. A DLQ does not make the function faster. A shorter timeout only fails sooner."},
+  {"id":269,"domain":"Troubleshooting and Optimization","q":"An SQS standard queue sometimes delivers the same order message twice, and the consumer creates two orders. The business cannot switch queues this week. What must the consumer do?","choices":["Make processing idempotent, for example by conditionally writing a unique order ID in DynamoDB","Set the visibility timeout to 0","Disable encryption on the queue","Use short polling so duplicates stop"],"answer":[0],"exp":"Standard queues are at-least-once. Consumers must tolerate duplicates. A conditional put on a unique ID makes the second attempt a no-op. Visibility timeout, encryption, and polling mode do not provide exactly-once processing."},
+  {"id":270,"domain":"Troubleshooting and Optimization","q":"You want a CloudWatch alarm when work is sitting in an SQS queue for more than five minutes. Which metric should the alarm use?","choices":["ApproximateAgeOfOldestMessage","ApproximateNumberOfMessagesNotVisible only, with a threshold of 0","CPUUtilization of the queue","The Lambda Errors metric, which includes queue age"],"answer":[0],"exp":"ApproximateAgeOfOldestMessage is how long the oldest message has been in the queue. That matches a five-minute backlog alarm. NotVisible counts messages a consumer already received. Queues do not have CPUUtilization, and Lambda Errors does not measure queue age."},
+  {"id":271,"domain":"Troubleshooting and Optimization","q":"A Lambda function should emit a custom CloudWatch metric on each request without calling PutMetricData separately. What log format does CloudWatch extract metrics from?","choices":["Embedded Metric Format (EMF)","CloudTrail digest files","An X-Ray segment document written to S3","An S3 inventory report"],"answer":[0],"exp":"EMF is a structured JSON log line. CloudWatch Logs can turn those lines into metrics asynchronously, which avoids a PutMetricData call per point. CloudTrail, X-Ray documents, and S3 Inventory are not the EMF pipeline."},
+  {"id":272,"domain":"Troubleshooting and Optimization","q":"Hundreds of concurrent Lambda functions each open a connection to Amazon RDS. The database hits its connection limit and new requests fail. What should you put in front of RDS?","choices":["RDS Proxy to pool and share database connections","A larger Lambda ephemeral disk","S3 Select","A CloudFront signed cookie"],"answer":[0],"exp":"RDS Proxy multiplexes many application connections onto fewer database connections, which is the usual fix for Lambda connection storms. Disk size, S3 Select, and signed cookies do not reduce open database sessions."},
+  {"id":273,"domain":"Troubleshooting and Optimization","q":"A FIFO queue stops making progress for one customer ID, while other customers continue. One message for that customer throws every time it is processed. Why are later messages for that customer stuck?","choices":["FIFO ordering is per message group; a message that is not deleted blocks the rest of that group","Standard queues hide this behavior, so this cannot be a FIFO queue","Long polling blocks every message group in the account","KMS rotation pauses the whole region"],"answer":[0],"exp":"In a FIFO queue, messages in a group are delivered in order. If the head message is not deleted, later messages in that group are not delivered to other consumers. Other message groups are unaffected. Send the poison message to a DLQ after the max receive count."},
+  {"id":274,"domain":"Troubleshooting and Optimization","q":"DynamoDB returns ConditionalCheckFailedException on a PutItem that uses attribute_not_exists(orderId). The request is not throttled. What does the exception mean?","choices":["An item with that key already exists, so the condition failed; this is not a throughput error","The table is out of read capacity","The item is larger than 400 KB, which is reported as ConditionalCheckFailedException","KMS denied the request"],"answer":[0],"exp":"ConditionalCheckFailedException means the condition expression was false. It is a normal outcome for an idempotent create, and it does not consume the request the way a crash does. Throttling raises ProvisionedThroughputExceededException. Size and KMS errors use different exceptions."},
+  {"id":275,"domain":"Troubleshooting and Optimization","q":"Which two Lambda metrics should you alarm on if you want both failed code and concurrency rejection, as separate signals? (Choose two.)","choices":["Errors","Throttles","IteratorAge, because it includes both function errors and throttles","DeadLetterErrors, because it replaces the Errors metric for synchronous APIs"],"answer":[0,1],"exp":"Errors counts failed invocations. Throttles counts requests rejected for concurrency. IteratorAge measures stream backlog. DeadLetterErrors counts failures delivering async events to a DLQ; it is not a substitute for synchronous error and throttle alarms."},
+  {"id":276,"domain":"Troubleshooting and Optimization","q":"Which two practices reduce avoidable DynamoDB throttling? (Choose two.)","choices":["Retry with exponential backoff and jitter","Use a partition key that spreads traffic","Retry immediately in a tight loop","Use Scan for every GetItem-style lookup"],"answer":[0,1],"exp":"Backoff with jitter absorbs short throttles, and a well-spread key prevents a hot partition. Tight retry loops make throttling worse. Scan reads far more data than a key lookup and can consume the table's capacity."}
+]
+</script>
+
+<script>
+(function(){
+  "use strict";
+
+  var QUESTIONS = JSON.parse(document.getElementById("questionData").textContent);
+  var DOMAINS = [
+    "Development with AWS Services",
+    "Security",
+    "Deployment",
+    "Troubleshooting and Optimization"
+  ];
+
+  var KEYS = {
+    failed: "awsdva_failed",
+    daily: "awsdva_daily",
+    stats: "awsdva_stats",
+    last: "awsdva_last"
+  };
+
+  var session = null;
+  var answered = {}; // idx -> {selected:[], correct:bool}
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  function load(key, def){
+    try {
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : def;
+    } catch(e){ return def; }
+  }
+  function save(key, val){
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch(e){}
+  }
+  function dkey(d){
+    return d.getFullYear() + "-" +
+      String(d.getMonth()+1).padStart(2,"0") + "-" +
+      String(d.getDate()).padStart(2,"0");
+  }
+  function shuffle(arr){
+    for (var i = arr.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+  function sameSet(a, b){
+    if (a.length !== b.length) return false;
+    var x = a.slice().sort(function(p,q){return p-q;});
+    var y = b.slice().sort(function(p,q){return p-q;});
+    for (var i=0;i<x.length;i++){ if (x[i] !== y[i]) return false; }
+    return true;
+  }
+  function escapeHtml(s){
+    return String(s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;")
+      .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function showScreen(name){
+    ["home","quiz","result"].forEach(function(n){
+      $("screen-" + n).classList.toggle("hidden", n !== name);
+    });
+  }
+
+  /* ---------- HOME / TRACKER ---------- */
+  function renderHome(){
+    var stats = load(KEYS.stats, {answered:0, correct:0});
+    var failed = load(KEYS.failed, []);
+    var last = load(KEYS.last, null);
+
+    $("statAnswered").textContent = stats.answered;
+    $("statCorrect").textContent = stats.correct;
+    $("statAcc").textContent = stats.answered
+      ? Math.round(stats.correct / stats.answered * 100) + "%" : "0%";
+    $("statFailed").textContent = failed.length;
+    $("statLast").textContent = last || "Never";
+
+    $("failedBadge").textContent = failed.length;
+    var wrap = $("onlyFailedWrap");
+    var cb = $("onlyFailed");
+    if (!failed.length){
+      cb.checked = false;
+      cb.disabled = true;
+      wrap.classList.add("disabled");
+    } else {
+      cb.disabled = false;
+      wrap.classList.remove("disabled");
+    }
+
+    $("qcountHeader").textContent = QUESTIONS.length;
+    renderHeatmap();
+  }
+
+  function renderHeatmap(){
+    var daily = load(KEYS.daily, {});
+    var today = new Date(); today.setHours(0,0,0,0);
+    var start = new Date(today);
+    start.setDate(start.getDate() - 364);
+    start.setDate(start.getDate() - start.getDay());
+
+    var html = "";
+    var cur = new Date(start);
+    while (cur <= today){
+      html += '<div class="week">';
+      for (var i=0;i<7;i++){
+        if (cur > today){
+          html += '<div class="day" style="visibility:hidden"></div>';
+        } else {
+          var k = dkey(cur);
+          var c = (daily[k] && daily[k].answered) || 0;
+          var lvl = c === 0 ? 0 : (c <= 2 ? 1 : (c <= 5 ? 2 : (c <= 9 ? 3 : 4)));
+          html += '<div class="day level-' + lvl + '" title="' + k + ': ' + c + ' answered"></div>';
+        }
+        cur.setDate(cur.getDate() + 1);
+      }
+      html += '</div>';
+    }
+    $("heatmap").innerHTML = html;
+  }
+
+  /* ---------- START SESSION ---------- */
+  function startSession(pool, title){
+    session = { list: pool, idx: 0 };
+    answered = {};
+    showScreen("quiz");
+    renderQuestion();
+  }
+
+  function buildPool(){
+    var domain = $("domainSelect").value;
+    var count = $("countSelect").value;
+    var onlyFailed = $("onlyFailed").checked;
+    var doShuffle = $("shuffleChoices").checked;
+
+    var pool = QUESTIONS.filter(function(q){
+      if (domain !== "all" && q.domain !== domain) return false;
+      if (onlyFailed){
+        var failed = load(KEYS.failed, []);
+        if (failed.indexOf(q.id) === -1) return false;
+      }
+      return true;
+    });
+
+    if (!pool.length){
+      alert("No questions match your selection.");
+      return;
+    }
+
+    shuffle(pool);
+    if (count !== "all"){
+      pool = pool.slice(0, Math.max(1, parseInt(count,10) || 10));
+    }
+
+    if (doShuffle){
+      pool = pool.map(function(q){
+        var order = q.choices.map(function(_,i){ return i; });
+        shuffle(order);
+        var choices = order.map(function(i){ return q.choices[i]; });
+        var answer = q.answer.map(function(a){ return order.indexOf(a); });
+        return { id:q.id, domain:q.domain, q:q.q, choices:choices, answer:answer, exp:q.exp };
+      });
+    }
+
+    return pool;
+  }
+
+  /* ---------- QUIZ ---------- */
+  function renderQuestion(){
+    var q = session.list[session.idx];
+    var multi = q.answer.length > 1;
+    var rec = answered[session.idx];
+    var done = !!rec;
+    var selected = done ? rec.selected : [];
+
+    $("quizDomain").textContent = q.domain;
+    $("quizProgressText").textContent =
+      "Question " + (session.idx + 1) + " / " + session.list.length;
+    $("quizProgressBar").style.width =
+      Math.round((session.idx) / session.list.length * 100) + "%";
+
+    $("qDomainPill").textContent = q.domain;
+    $("qTypePill").textContent = multi
+      ? "Multiple response - select " + q.answer.length
+      : "Multiple choice - select one";
+
+    $("qText").textContent = q.q;
+
+    var choicesHtml = "";
+    q.choices.forEach(function(text, i){
+      var letter = String.fromCharCode(65 + i);
+      var cls = "choice";
+      if (done){
+        cls += " disabled";
+        if (q.answer.indexOf(i) !== -1) cls += " correct";
+        else if (selected.indexOf(i) !== -1) cls += " wrong";
+      } else if (selected.indexOf(i) !== -1){
+        cls += " sel";
+      }
+      var inputType = multi ? "checkbox" : "radio";
+      var checked = selected.indexOf(i) !== -1 ? "checked" : "";
+      var disabled = done ? "disabled" : "";
+      choicesHtml +=
+        '<label class="' + cls + '">' +
+          '<input type="' + inputType + '" name="choice" value="' + i + '" ' +
+            checked + ' ' + disabled + '>' +
+          '<span class="letter">' + letter + '</span>' +
+          '<span class="ctext">' + escapeHtml(text) + '</span>' +
+        '</label>';
+    });
+    $("choices").innerHTML = choicesHtml;
+
+    if (!done){
+      $("choices").querySelectorAll("input").forEach(function(inp){
+        inp.addEventListener("change", onChoiceChange);
+      });
+    }
+
+    var fb = $("feedback");
+    if (done){
+      fb.innerHTML = buildFeedback(q, rec);
+    } else {
+      fb.innerHTML = "";
+    }
+
+    var btn = $("actionBtn");
+    if (done){
+      btn.textContent = (session.idx === session.list.length - 1)
+        ? "Finish session" : "Next question";
+      btn.className = "btn primary";
+    } else {
+      btn.textContent = "Submit answer";
+      btn.className = "btn primary";
+    }
+
+    updateLiveScore();
+  }
+
+  function onChoiceChange(e){
+    var q = session.list[session.idx];
+    var multi = q.answer.length > 1;
+    var inputs = $("choices").querySelectorAll("input");
+    inputs.forEach(function(inp){
+      var label = inp.closest(".choice");
+      if (multi){
+        label.classList.toggle("sel", inp.checked);
+      } else {
+        label.classList.toggle("sel", inp.checked);
+      }
+    });
+  }
+
+  function buildFeedback(q, rec){
+    var correct = rec.correct;
+    var cls = correct ? "ok" : "bad";
+    var verdict = correct ? "Correct" : "Incorrect";
+    var correctLetters = q.answer.map(function(i){
+      return String.fromCharCode(65 + i);
+    }).join(", ");
+    var yourLetters = rec.selected.length
+      ? rec.selected.slice().sort(function(a,b){return a-b;}).map(function(i){
+          return String.fromCharCode(65 + i);
+        }).join(", ")
+      : "none";
+
+    return '<div class="feedback ' + cls + '">' +
+      '<div class="verdict">' + verdict + '</div>' +
+      '<div class="ans">Your answer: <b>' + yourLetters +
+        '</b> &nbsp;|&nbsp; Correct answer: <b>' + correctLetters + '</b></div>' +
+      '<div>' + escapeHtml(q.exp) + '</div>' +
+    '</div>';
+  }
+
+  function updateLiveScore(){
+    var correct = 0, wrong = 0;
+    Object.keys(answered).forEach(function(k){
+      if (answered[k].correct) correct++; else wrong++;
+    });
+    $("quizCorrect").textContent = correct + " correct";
+    $("quizWrong").textContent = wrong + " wrong";
+  }
+
+  function submitAnswer(){
+    var q = session.list[session.idx];
+    var selected = [];
+    $("choices").querySelectorAll("input:checked").forEach(function(inp){
+      selected.push(parseInt(inp.value, 10));
+    });
+
+    if (!selected.length){
+      alert("Please select an answer before submitting.");
+      return;
+    }
+    if (q.answer.length > 1 && selected.length !== q.answer.length){
+      alert("This question requires exactly " + q.answer.length + " selections.");
+      return;
+    }
+
+    var correct = sameSet(selected, q.answer);
+    answered[session.idx] = { selected: selected, correct: correct };
+    recordResult(q, correct);
+    renderQuestion();
+  }
+
+  function recordResult(q, correct){
+    var failed = load(KEYS.failed, []);
+    var pos = failed.indexOf(q.id);
+    if (correct){
+      if (pos !== -1) failed.splice(pos, 1);
+    } else if (pos === -1){
+      failed.push(q.id);
+    }
+    save(KEYS.failed, failed);
+
+    var daily = load(KEYS.daily, {});
+    var k = dkey(new Date());
+    if (!daily[k]) daily[k] = { answered:0, correct:0 };
+    daily[k].answered++;
+    if (correct) daily[k].correct++;
+    save(KEYS.daily, daily);
+
+    var stats = load(KEYS.stats, {answered:0, correct:0});
+    stats.answered++;
+    if (correct) stats.correct++;
+    save(KEYS.stats, stats);
+
+    save(KEYS.last, dkey(new Date()));
+  }
+
+  function nextOrFinish(){
+    if (session.idx === session.list.length - 1){
+      finishSession();
+    } else {
+      session.idx++;
+      renderQuestion();
+    }
+  }
+
+  function action(){
+    if (answered[session.idx]) nextOrFinish();
+    else submitAnswer();
+  }
+
+  /* ---------- RESULT ---------- */
+  function finishSession(){
+    var correct = 0, total = session.list.length;
+    for (var i=0;i<total;i++){
+      if (answered[i] && answered[i].correct) correct++;
+    }
+    var wrong = total - correct;
+    var pct = total ? Math.round(correct / total * 100) : 0;
+
+    $("resScore").textContent = pct + "%";
+    $("resDetail").textContent = correct + " of " + total + " correct";
+    $("resCorrect").textContent = correct;
+    $("resWrong").textContent = wrong;
+    $("resTotal").textContent = total;
+
+    renderReview();
+    showScreen("result");
+  }
+
+  function renderReview(){
+    var html = "";
+    session.list.forEach(function(q, i){
+      var rec = answered[i];
+      if (!rec) return;
+      var multi = q.answer.length > 1;
+      var correctLetters = q.answer.map(function(x){
+        return String.fromCharCode(65 + x);
+      }).join(", ");
+      var yourLetters = rec.selected.length
+        ? rec.selected.slice().sort(function(a,b){return a-b;}).map(function(x){
+            return String.fromCharCode(65 + x);
+          }).join(", ")
+        : "none";
+      var mark = rec.correct
+        ? '<span class="you-right">Correct</span>'
+        : '<span class="you-wrong">Wrong</span>';
+
+      html += '<div class="review-item">' +
+        '<div class="rq">' + (i+1) + '. ' + escapeHtml(q.q) + '</div>' +
+        '<div class="line">' + mark + ' &mdash; your answer: <b>' +
+          yourLetters + '</b> | correct: <b>' + correctLetters + '</b></div>' +
+        '<div class="explain">' + escapeHtml(q.exp) + '</div>' +
+      '</div>';
+    });
+    $("reviewList").innerHTML = html || '<div class="muted">No answers recorded.</div>';
+  }
+
+  /* ---------- EVENTS ---------- */
+  $("startBtn").addEventListener("click", function(){
+    var pool = buildPool();
+    if (pool) startSession(pool);
+  });
+
+  $("actionBtn").addEventListener("click", action);
+
+  $("quitBtn").addEventListener("click", function(){
+    if (confirm("Quit this session? Answered questions are already saved.")){
+      showScreen("home");
+      renderHome();
+    }
+  });
+
+  $("newQuizBtn").addEventListener("click", function(){
+    showScreen("home");
+    renderHome();
+  });
+
+  $("homeBtn").addEventListener("click", function(){
+    showScreen("home");
+    renderHome();
+  });
+
+  $("retryFailedBtn").addEventListener("click", function(){
+    var failed = load(KEYS.failed, []);
+    if (!failed.length){
+      alert("No failed questions to retry. Well done!");
+      return;
+    }
+    var pool = QUESTIONS.filter(function(q){ return failed.indexOf(q.id) !== -1; });
+    shuffle(pool);
+    if ($("shuffleChoices").checked){
+      pool = pool.map(function(q){
+        var order = q.choices.map(function(_,i){ return i; });
+        shuffle(order);
+        return {
+          id:q.id, domain:q.domain, q:q.q,
+          choices: order.map(function(i){ return q.choices[i]; }),
+          answer: q.answer.map(function(a){ return order.indexOf(a); }),
+          exp:q.exp
+        };
+      });
+    }
+    startSession(pool);
+  });
+
+  $("resetBtn").addEventListener("click", function(){
+    if (!confirm("Reset all progress, failed questions, and study history?")) return;
+    [KEYS.failed, KEYS.daily, KEYS.stats, KEYS.last].forEach(function(k){
+      localStorage.removeItem(k);
+    });
+    renderHome();
+  });
+
+  /* ---------- INIT ---------- */
+  renderHome();
+})();
+</script>
+</body>
+</html>
