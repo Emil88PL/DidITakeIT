@@ -235,6 +235,16 @@ function isTaskActiveOnDay(task, dayIndex) {
   return task.activeDays.includes(dayIndex);
 }
 
+// Escape user-provided text before injecting it into innerHTML.
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function isTaskActiveToday(task) {
   return isTaskActiveOnDay(task, new Date().getDay());
 }
@@ -396,7 +406,7 @@ function renderTasks() {
         </div>
         <div>
           <label for="task-${task.id}">
-            <span>${task.name} (${activeToday ? `Due: ${new Date(task.dueTime).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', hour12: false})}` : 'Inactive today'})</span>
+            <span>${escapeHtml(task.name)} (${activeToday ? `Due: ${new Date(task.dueTime).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', hour12: false})}` : 'Inactive today'})</span>
             <span class="task-days">Active: ${formatActiveDays(task.activeDays)}</span>
           </label>
         </div>
@@ -812,10 +822,10 @@ function marqueeTittle() {
   }, 300);
 }
 
-// Reset all tasks at 4 AM (this checks every minute)
+// Reset all tasks at 4 AM local time (this checks every minute)
 function resetTasksAtFourAM() {
   const now = new Date();
-  if (now.getUTCHours() === 4 && now.getUTCMinutes() === 0) {
+  if (now.getHours() === 4 && now.getMinutes() === 0) {
     const tasks = getTasks();
     tasks.forEach(task => {
       task.checked = false;
