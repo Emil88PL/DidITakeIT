@@ -817,6 +817,16 @@ input[type="range"] {
     transition: all 0.3s ease;
 }
 
+.pin-pin-icon {
+    display: inline-block;
+    scale: 33%;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.pin-pin-icon:hover,
 .clock-icon:hover {
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
     transform: translateY(-3px);
