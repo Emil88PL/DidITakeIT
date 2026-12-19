@@ -1,6 +1,7 @@
 // Global interval variables
 let overdueInterval;
 let dueTimeInterval;
+const DUE_TIME_CHECK_MS = 60 * 1000; // Day-rollover runs every minute, independent of alarm frequency
 
 // Score for popped bubbles
 const SCORE_KEY = 'bubblePopScore';
@@ -125,16 +126,29 @@ function setupIntervals() {
   // Save the selected frequency
   saveCheckFrequency(frequencyDropdown.value);
 
-  // Set new intervals using the selected frequency
+  // Alarms follow the user's frequency; day-rollover stays on its own 1-minute
+  // cadence so stale tasks roll promptly even at a 10-minute alarm frequency.
   overdueInterval = setInterval(checkOverdueTasks, frequencyMs);
-  dueTimeInterval = setInterval(checkDueTime, frequencyMs);
+  dueTimeInterval = setInterval(checkDueTime, DUE_TIME_CHECK_MS);
 }
 
-// On page load, set the frequency dropdown value from localStorage and initialize intervals
+// Roll stale tasks immediately on load, not after the first interval tick.
+function rollOverStaleTasksOnLoad() {
+  checkDueTime();
+  renderTasks();
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   const frequencyDropdown = document.getElementById('check-frequency');
   frequencyDropdown.value = loadCheckFrequency();
+  rollOverStaleTasksOnLoad();
   setupIntervals();
+});
+
+// Catch up on return: the tab may have been closed/suspended across midnight.
+window.addEventListener('focus', rollOverStaleTasksOnLoad);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) rollOverStaleTasksOnLoad();
 });
 
 // Listen to changes in the frequency dropdown
@@ -788,7 +802,21 @@ function checkOverdueTasks() {
 function blinkingTitle() {
   let toggle = true;
   titleBlinkInterval = setInterval(() => {
-    document.title = toggle ? "You have task to do!" : "⚠️ Let's do it! 🔴🟡🟢";
+    if (toggle) {
+      document.title = "You have task to do!";
+    } else {
+      const tasks = getTasks();
+      const overdue = tasks.filter(t =>
+        isTaskActiveToday(t) && !t.checked && new Date(t.dueTime) <= new Date()
+      );
+      overdue.sort((a, b) => new Date(a.dueTime) - new Date(b.dueTime));
+      const task = overdue[0];
+      let name = task ? task.name : "You have task to do!";
+      if (task && name.length > 13) {
+        name = name.slice(0, 13) + "...";
+      }
+      document.title = task ? `⚠️ ${name} 🔴🟡🟢` : name;
+    }
     toggle = !toggle;
   }, 1600);
 }
@@ -822,23 +850,11 @@ function marqueeTittle() {
   }, 300);
 }
 
-// Reset all tasks at 4 AM local time (this checks every minute)
-function resetTasksAtFourAM() {
-  const now = new Date();
-  if (now.getHours() === 4 && now.getMinutes() === 0) {
-    const tasks = getTasks();
-    tasks.forEach(task => {
-      task.checked = false;
-      task.alarmTriggered = false;
-      // Fresh day = fresh notification counter
-      clearTaskNotificationState(task.id);
-      stopTelegramPolling(task.id);
-    });
-    saveTasks(tasks);
-    renderTasks();
-  }
-}
-
+// Day rollover: the only reset path. Rolls any task whose due date is before
+// today to its next active day, unchecking it and clearing alarm/Telegram
+// state. Idempotent by construction: a rolled task has dueDate >= today, so
+// repeated calls (60s interval, load, focus, visibility return) are no-ops
+// until a new day arrives or a stale task appears via the terminal bridge.
 function checkDueTime() {
   const tasks = getTasks();
   let changed = false;
@@ -944,7 +960,9 @@ document.getElementById('task-form').addEventListener('submit', function(e) {
   });
 });
 
-// Initial render of tasks on page load
+// Initial render of tasks on page load.
+// Stale-date rollover and re-render happen once in the DOMContentLoaded
+// handler above (rollOverStaleTasksOnLoad), so no checkDueTime() here.
 renderTasks();
 
 // Select elements
