@@ -962,8 +962,9 @@ document.getElementById('task-form').addEventListener('submit', function(e) {
 
 // Initial render of tasks on page load.
 // Stale-date rollover and re-render happen once in the DOMContentLoaded
-// handler above (rollOverStaleTasksOnLoad)
-checkDueTime();
+// handler above (rollOverStaleTasksOnLoad), so no checkDueTime() here.
+// checkDueTime(); // redundant: already covered by DOMContentLoaded, focus,
+//                  // visibility change, and the 60s interval
 renderTasks();
 
 // Select elements
